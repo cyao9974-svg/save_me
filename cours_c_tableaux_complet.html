@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours C — Tableaux, Matrices & Fonctions</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap');
+:root {
+  --bg:#0d0f14;--surface:#151820;--surface2:#1c2030;--border:#252a3a;
+  --accent:#34d399;--accent2:#fb923c;--accent3:#60a5fa;--warn:#fbbf24;
+  --danger:#f87171;--text:#e2e8f0;--muted:#64748b;--code-bg:#0a0c12;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;}
+#sidebar{position:fixed;top:0;left:0;width:270px;height:100vh;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:1.5rem 0;z-index:100;}
+#sidebar .logo{padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem;}
+#sidebar .logo span{font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:.3rem;}
+#sidebar .logo h2{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-group{margin-bottom:.5rem;}
+.nav-group-title{font-size:.65rem;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;padding:.5rem 1.5rem .3rem;}
+.nav-link{display:block;padding:.5rem 1.5rem;font-size:.85rem;color:var(--muted);text-decoration:none;transition:all .2s;border-left:2px solid transparent;}
+.nav-link:hover{color:var(--text);background:var(--surface2);}
+.nav-link.active{color:var(--accent);border-left-color:var(--accent);background:rgba(52,211,153,.06);}
+main{margin-left:270px;padding:3rem 4rem;max-width:1100px;}
+.section{padding-top:3rem;margin-bottom:4rem;border-top:1px solid var(--border);}
+.section:first-child{border-top:none;}
+.section-tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.5rem;}
+.section h2{font-size:2rem;font-weight:800;margin-bottom:1rem;line-height:1.2;}
+.section h3{font-size:1.2rem;font-weight:700;margin:2rem 0 .8rem;color:var(--accent2);}
+.section h4{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem;color:var(--warn);}
+.section p{color:#94a3b8;margin-bottom:1rem;font-size:.95rem;}
+.hero{background:linear-gradient(135deg,rgba(52,211,153,.12),rgba(251,146,60,.08));border:1px solid rgba(52,211,153,.25);border-radius:16px;padding:2.5rem;margin-bottom:3rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(251,146,60,.15),transparent 70%);pointer-events:none;}
+.hero .tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.8rem;}
+.hero h1{font-size:2.2rem;font-weight:800;margin-bottom:.8rem;}
+.hero p{color:#94a3b8;font-size:1rem;max-width:620px;margin:0;}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;overflow-x:auto;margin:1rem 0 1.5rem;position:relative;}
+pre .file-label{position:absolute;top:.6rem;right:.8rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);background:var(--surface);padding:.15rem .5rem;border-radius:4px;border:1px solid var(--border);}
+code{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#c9d1d9;line-height:1.8;}
+pre code{color:inherit;}
+/* Syntax highlighting */
+.kw{color:#ff79c6;}.fn{color:#50fa7b;}.str{color:#f1fa8c;}.com{color:#6272a4;font-style:italic;}
+.var{color:#8be9fd;}.num{color:#bd93f9;}.th{color:#ff5555;}.type{color:#ffb86c;}.pp{color:#ff6e6e;}
+.callout{border-radius:10px;padding:1rem 1.2rem;margin:1.2rem 0;font-size:.9rem;display:flex;gap:.8rem;align-items:flex-start;}
+.callout .icon{font-size:1.1rem;flex-shrink:0;margin-top:.05rem;}
+.callout.info{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.25);}
+.callout.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:#fbbf24;}
+.callout.success{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);color:#34d399;}
+.callout.danger{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:#f87171;}
+.schema{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#94a3b8;margin:1rem 0;white-space:pre;overflow-x:auto;line-height:1.6;}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.85rem;}
+th{background:var(--surface2);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:.75rem 1rem;border-bottom:1px solid var(--border);color:#94a3b8;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+/* Exercise cards */
+.exercises{display:grid;gap:1.2rem;margin-top:1.5rem;}
+.exercise-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;}
+.exercise-card .ex-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.ex-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.2rem .6rem;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;}
+.ex-badge.easy{background:rgba(52,211,153,.15);color:var(--accent);}
+.ex-badge.med{background:rgba(251,191,36,.15);color:var(--warn);}
+.ex-badge.hard{background:rgba(248,113,113,.15);color:var(--danger);}
+.ex-badge.bonus{background:rgba(167,139,250,.15);color:#a78bfa;}
+.exercise-card h4{color:var(--text);font-size:.95rem;margin:0;font-weight:600;}
+.exercise-card p{font-size:.88rem;color:var(--muted);margin:.5rem 0 .3rem;}
+.exercise-card ul{padding-left:1.2rem;margin-top:.5rem;}
+.exercise-card li{font-size:.85rem;color:#94a3b8;margin-bottom:.3rem;}
+/* Correction boxes */
+.correction{background:rgba(52,211,153,.04);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:1rem 1.2rem;margin-top:.8rem;}
+.correction-title{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.6rem;}
+/* Matrix visual */
+.matrix-visual{display:inline-flex;flex-direction:column;gap:4px;font-family:'JetBrains Mono',monospace;font-size:.85rem;border-left:3px solid var(--accent2);border-right:3px solid var(--accent2);padding:.6rem 1rem;margin:.5rem .5rem .5rem 0;}
+.matrix-row{display:flex;gap:1.2rem;}
+.matrix-cell{min-width:2.5rem;text-align:center;color:var(--text);}
+.matrix-cell.diag{color:var(--accent);font-weight:700;}
+.matrix-cell.highlight{color:var(--accent2);}
+@media(max-width:900px){#sidebar{display:none;}main{margin-left:0;padding:2rem 1.2rem;}}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="logo">
+    <span>Langage C · Tableaux · Matrices</span>
+    <h2>Cours Complet — Tableaux</h2>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Introduction</div>
+    <a href="#intro" class="nav-link active">Vue d'ensemble</a>
+    <a href="#memoire" class="nav-link">Mémoire & adresses</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tableaux 1D</div>
+    <a href="#tab1d-decl" class="nav-link">Déclaration & init</a>
+    <a href="#tab1d-ops" class="nav-link">Opérations de base</a>
+    <a href="#tab1d-exo" class="nav-link">Exercices corrigés</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tableaux 2D (Matrices)</div>
+    <a href="#tab2d-decl" class="nav-link">Déclaration & init</a>
+    <a href="#tab2d-ops" class="nav-link">Opérations matricielles</a>
+    <a href="#diagonales" class="nav-link">Diagonales</a>
+    <a href="#copies" class="nav-link">Copies & transferts</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Fonctions & Procédures</div>
+    <a href="#fonctions-tab" class="nav-link">Passer un tableau</a>
+    <a href="#proc-fonc" class="nav-link">Procédures sur tableaux</a>
+    <a href="#fonc-retour" class="nav-link">Fonctions avec retour</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Exercices Avancés</div>
+    <a href="#exo-avance" class="nav-link">Exercices corrigés</a>
+    <a href="#exo-fonctions" class="nav-link">Exercices — Fonctions</a>
+  </div>
+</nav>
+
+<main>
+
+<div class="hero">
+  <div class="tag">📐 Cours C — Tableaux, Matrices &amp; Fonctions</div>
+  <h1>Les Tableaux en Langage C</h1>
+  <p>Cours complet sur les tableaux à une et deux dimensions, les opérations sur les matrices (diagonales, sommes, transposée, copies vecteur ↔ matrice), les procédures et fonctions avec tableaux — avec exercices corrigés à chaque étape.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════ INTRO -->
+<div class="section" id="intro">
+  <div class="section-tag">01 — Introduction</div>
+  <h2>Vue d'ensemble</h2>
+  <p>Un <strong>tableau</strong> (array) est une collection d'éléments de <em>même type</em> stockés <em>consécutivement en mémoire</em>. On y accède via un indice entier.</p>
+  <table>
+    <tr><th>Concept</th><th>Signification</th><th>Exemple C</th></tr>
+    <tr><td>Tableau 1D</td><td>Vecteur — une seule ligne d'éléments</td><td><code>int v[5];</code></td></tr>
+    <tr><td>Tableau 2D</td><td>Matrice — lignes × colonnes</td><td><code>int M[3][4];</code></td></tr>
+    <tr><td>Indice</td><td>Position, commence à <strong>0</strong></td><td><code>v[0]</code> = 1ᵉʳ élément</td></tr>
+    <tr><td>Taille</td><td>Nombre d'éléments déclaré (fixe en C89)</td><td><code>#define N 10</code></td></tr>
+  </table>
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <div><strong>Attention au dépassement :</strong> un tableau <code>int t[5]</code> a des indices valides de <code>0</code> à <code>4</code>. Accéder à <code>t[5]</code> est un <em>comportement indéfini</em> (corruption mémoire, crash).</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ MÉMOIRE -->
+<div class="section" id="memoire">
+  <div class="section-tag">02 — Mémoire</div>
+  <h2>Représentation en mémoire</h2>
+  <p>Comprendre comment C stocke les tableaux aide à éviter les bugs courants.</p>
+  <div class="schema">Déclaration :  int t[5] = {10, 20, 30, 40, 50};
+
+Mémoire (exemple à l'adresse 0x100) :
+┌──────┬──────┬──────┬──────┬──────┐
+│  10  │  20  │  30  │  40  │  50  │
+└──────┴──────┴──────┴──────┴──────┘
+ t[0]   t[1]   t[2]   t[3]   t[4]
+0x100  0x104  0x108  0x10C  0x110   ← adresses (int = 4 octets)
+
+  t        = &amp;t[0] = 0x100  ← le nom du tableau EST un pointeur !
+  t + 1    = &amp;t[1] = 0x104
+  *(t + i) = t[i]              ← équivalence pointeur/tableau</div>
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>Le nom du tableau</strong> est l'adresse de son premier élément. <code>t</code> et <code>&amp;t[0]</code> donnent la même valeur. C'est pourquoi on passe les tableaux aux fonctions <em>par adresse</em> automatiquement.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ TAB 1D DÉCL -->
+<div class="section" id="tab1d-decl">
+  <div class="section-tag">03 — Tableaux 1D</div>
+  <h2>Déclaration et initialisation</h2>
+
+  <h3>Syntaxe de déclaration</h3>
+  <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 5</span>        <span class="com">/* constante symbolique — bonne pratique */</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+
+    <span class="com">/* ── 1. Déclaration simple (non initialisé : valeurs indéterminées) */</span>
+    <span class="type">int</span> <span class="var">a</span>[<span class="num">5</span>];
+
+    <span class="com">/* ── 2. Déclaration + initialisation explicite */</span>
+    <span class="type">int</span> <span class="var">b</span>[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+
+    <span class="com">/* ── 3. Taille déduite automatiquement */</span>
+    <span class="type">int</span> <span class="var">c</span>[] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};    <span class="com">/* le compilateur calcule la taille = 3 */</span>
+
+    <span class="com">/* ── 4. Initialisation à zéro (mettre un seul 0) */</span>
+    <span class="type">int</span> <span class="var">d</span>[N] = {<span class="num">0</span>};          <span class="com">/* tous les éléments = 0 */</span>
+
+    <span class="com">/* ── 5. Saisie au clavier avec boucle */</span>
+    <span class="type">int</span> <span class="var">e</span>[N];
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"e[%d] = "</span>, <span class="var">i</span>);
+        <span class="fn">scanf</span>(<span class="str">"%d"</span>, &amp;<span class="var">e</span>[<span class="var">i</span>]);   <span class="com">/* &amp; obligatoire avec scanf ! */</span>
+    }
+
+    <span class="com">/* ── 6. Affichage */</span>
+    <span class="fn">printf</span>(<span class="str">"b = [ "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">b</span>[<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"]\n"</span>);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+
+  <h3>Tableau de caractères (chaîne)</h3>
+  <pre><code><span class="type">char</span> <span class="var">mot</span>[<span class="num">20</span>] = <span class="str">"Bonjour"</span>;    <span class="com">/* terminé par '\0' (caractère nul) */</span>
+<span class="type">char</span> <span class="var">nom</span>[<span class="num">50</span>];
+<span class="fn">scanf</span>(<span class="str">"%s"</span>, <span class="var">nom</span>);           <span class="com">/* pas de & : tableau = pointeur */</span>
+<span class="fn">printf</span>(<span class="str">"%s\n"</span>, <span class="var">nom</span>);</code></pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════ OPS 1D -->
+<div class="section" id="tab1d-ops">
+  <div class="section-tag">04 — Opérations 1D</div>
+  <h2>Opérations de base sur un vecteur</h2>
+
+  <h3>Somme et moyenne</h3>
+  <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 5</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">t</span>[N] = {<span class="num">12</span>, <span class="num">7</span>, <span class="num">25</span>, <span class="num">3</span>, <span class="num">18</span>};
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">somme</span> = <span class="num">0</span>, <span class="var">max</span>, <span class="var">min</span>;
+    <span class="type">float</span> <span class="var">moy</span>;
+
+    <span class="com">/* Somme */</span>
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="var">somme</span> += <span class="var">t</span>[<span class="var">i</span>];
+    <span class="var">moy</span> = (<span class="type">float</span>)<span class="var">somme</span> / N;  <span class="com">/* cast pour division réelle */</span>
+    <span class="fn">printf</span>(<span class="str">"Somme = %d, Moyenne = %.2f\n"</span>, <span class="var">somme</span>, <span class="var">moy</span>);
+
+    <span class="com">/* Maximum et minimum */</span>
+    <span class="var">max</span> = <span class="var">t</span>[<span class="num">0</span>];  <span class="var">min</span> = <span class="var">t</span>[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) {
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] &gt; <span class="var">max</span>) <span class="var">max</span> = <span class="var">t</span>[<span class="var">i</span>];
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] &lt; <span class="var">min</span>) <span class="var">min</span> = <span class="var">t</span>[<span class="var">i</span>];
+    }
+    <span class="fn">printf</span>(<span class="str">"Max = %d, Min = %d\n"</span>, <span class="var">max</span>, <span class="var">min</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+
+  <h3>Tri à bulles (Bubble Sort)</h3>
+  <pre><code><span class="type">int</span> <span class="var">t</span>[N] = {<span class="num">5</span>, <span class="num">2</span>, <span class="num">8</span>, <span class="num">1</span>, <span class="num">9</span>};
+<span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">tmp</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N - <span class="num">1</span>; <span class="var">i</span>++) {
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; N - <span class="num">1</span> - <span class="var">i</span>; <span class="var">j</span>++) {
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">j</span>] &gt; <span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>]) {
+            <span class="var">tmp</span>    = <span class="var">t</span>[<span class="var">j</span>];
+            <span class="var">t</span>[<span class="var">j</span>]   = <span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>];
+            <span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>] = <span class="var">tmp</span>;
+        }
+    }
+}
+<span class="com">/* résultat : t = {1, 2, 5, 8, 9} */</span></code></pre>
+
+  <h3>Recherche d'un élément</h3>
+  <pre><code><span class="type">int</span> <span class="var">x</span> = <span class="num">25</span>, <span class="var">trouve</span> = <span class="num">0</span>, <span class="var">pos</span> = -<span class="num">1</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) {
+    <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] == <span class="var">x</span>) {
+        <span class="var">trouve</span> = <span class="num">1</span>;
+        <span class="var">pos</span> = <span class="var">i</span>;
+        <span class="kw">break</span>;    <span class="com">/* on s'arrête dès qu'on trouve */</span>
+    }
+}
+
+<span class="kw">if</span> (<span class="var">trouve</span>)
+    <span class="fn">printf</span>(<span class="str">"%d trouvé en position %d\n"</span>, <span class="var">x</span>, <span class="var">pos</span>);
+<span class="kw">else</span>
+    <span class="fn">printf</span>(<span class="str">"%d absent du tableau\n"</span>, <span class="var">x</span>);</code></pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════ EXO 1D -->
+<div class="section" id="tab1d-exo">
+  <div class="section-tag">05 — Exercices 1D</div>
+  <h2>Exercices corrigés — Tableaux 1D</h2>
+
+  <div class="exercises">
+    <!-- EXO 1 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge easy">Facile</span>
+        <h4>Exercice 1 — Saisie, somme et affichage</h4>
+      </div>
+      <p>Écrire un programme qui saisit 6 entiers dans un tableau, calcule leur somme et affiche le tableau et la somme.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 6</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">t</span>[N], <span class="var">i</span>, <span class="var">somme</span> = <span class="num">0</span>;
+
+    <span class="fn">printf</span>(<span class="str">"Saisir %d entiers :\n"</span>, N);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"  t[%d] = "</span>, <span class="var">i</span>);
+        <span class="fn">scanf</span>(<span class="str">"%d"</span>, &amp;<span class="var">t</span>[<span class="var">i</span>]);
+        <span class="var">somme</span> += <span class="var">t</span>[<span class="var">i</span>];
+    }
+
+    <span class="fn">printf</span>(<span class="str">"Tableau : [ "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"]\n"</span>);
+    <span class="fn">printf</span>(<span class="str">"Somme = %d\n"</span>, <span class="var">somme</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge easy">Facile</span>
+        <h4>Exercice 2 — Inverser un tableau</h4>
+      </div>
+      <p>Inverser l'ordre des éléments d'un tableau de taille N <strong>en place</strong> (sans tableau auxiliaire).</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 5</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">t</span>[N] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">tmp</span>;
+
+    <span class="com">/* on échange t[0]↔t[4], t[1]↔t[3], on s'arrête au milieu */</span>
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N / <span class="num">2</span>; <span class="var">i</span>++) {
+        <span class="var">tmp</span>          = <span class="var">t</span>[<span class="var">i</span>];
+        <span class="var">t</span>[<span class="var">i</span>]         = <span class="var">t</span>[N - <span class="num">1</span> - <span class="var">i</span>];
+        <span class="var">t</span>[N - <span class="num">1</span> - <span class="var">i</span>] = <span class="var">tmp</span>;
+    }
+
+    <span class="fn">printf</span>(<span class="str">"Tableau inversé : [ "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"]\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="com">/* Sortie : Tableau inversé : [ 5 4 3 2 1 ] */</span></code></pre>
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge med">Moyen</span>
+        <h4>Exercice 3 — Compter les pairs et les impairs</h4>
+      </div>
+      <p>Compter combien d'éléments d'un tableau sont pairs et combien sont impairs, puis afficher les deux listes séparément.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 8</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">t</span>[N] = {<span class="num">3</span>, <span class="num">8</span>, <span class="num">5</span>, <span class="num">12</span>, <span class="num">7</span>, <span class="num">4</span>, <span class="num">9</span>, <span class="num">6</span>};
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">nb_pairs</span> = <span class="num">0</span>, <span class="var">nb_impairs</span> = <span class="num">0</span>;
+
+    <span class="fn">printf</span>(<span class="str">"Pairs    : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] % <span class="num">2</span> == <span class="num">0</span>) { <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]); <span class="var">nb_pairs</span>++; }
+
+    <span class="fn">printf</span>(<span class="str">"\nImpairs  : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] % <span class="num">2</span> != <span class="num">0</span>) { <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]); <span class="var">nb_impairs</span>++; }
+
+    <span class="fn">printf</span>(<span class="str">"\nNb pairs = %d  |  Nb impairs = %d\n"</span>, <span class="var">nb_pairs</span>, <span class="var">nb_impairs</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ TAB 2D DÉCL -->
+<div class="section" id="tab2d-decl">
+  <div class="section-tag">06 — Tableaux 2D</div>
+  <h2>Déclaration et initialisation — Matrices</h2>
+  <p>Un tableau 2D est un <strong>tableau de tableaux</strong>. La notation <code>M[i][j]</code> accède à la ligne <strong>i</strong>, colonne <strong>j</strong>.</p>
+
+  <div class="schema">Matrice M[3][4] (3 lignes, 4 colonnes) :
+
+        col 0   col 1   col 2   col 3
+ligne 0 │  1  │   2  │   3  │   4  │   → M[0][0]=1  M[0][3]=4
+ligne 1 │  5  │   6  │   7  │   8  │   → M[1][0]=5
+ligne 2 │  9  │  10  │  11  │  12  │   → M[2][3]=12
+
+En mémoire, c'est 12 entiers contigus (stockage ligne par ligne) :
+1  2  3  4 | 5  6  7  8 | 9 10 11 12</div>
+
+  <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define L 3   </span><span class="com">/* nombre de lignes   */</span>
+<span class="pp">#define C 4   </span><span class="com">/* nombre de colonnes */</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+
+    <span class="com">/* ── 1. Déclaration + initialisation statique */</span>
+    <span class="type">int</span> <span class="var">M</span>[L][C] = {
+        {<span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+        {<span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+        {<span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>}
+    };
+
+    <span class="com">/* ── 2. Saisie clavier (double boucle) */</span>
+    <span class="type">int</span> <span class="var">A</span>[L][C], <span class="var">i</span>, <span class="var">j</span>;
+    <span class="fn">printf</span>(<span class="str">"Saisir la matrice %d x %d :\n"</span>, L, C);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++) {
+            <span class="fn">printf</span>(<span class="str">"  A[%d][%d] = "</span>, <span class="var">i</span>, <span class="var">j</span>);
+            <span class="fn">scanf</span>(<span class="str">"%d"</span>, &amp;<span class="var">A</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        }
+
+    <span class="com">/* ── 3. Affichage formaté */</span>
+    <span class="fn">printf</span>(<span class="str">"\nMatrice M :\n"</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"  │ "</span>);
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+            <span class="fn">printf</span>(<span class="str">"%4d"</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        <span class="fn">printf</span>(<span class="str">"  │\n"</span>);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════ OPS MATRICIELLES -->
+<div class="section" id="tab2d-ops">
+  <div class="section-tag">07 — Opérations Matricielles</div>
+  <h2>Opérations sur les matrices</h2>
+
+  <h3>Addition de deux matrices</h3>
+  <pre><code><span class="com">/* A + B → C  (même dimension L×C) */</span>
+<span class="type">int</span> <span class="var">A</span>[L][C], <span class="var">B</span>[L][C], <span class="var">Res</span>[L][C];
+<span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+        <span class="var">Res</span>[<span class="var">i</span>][<span class="var">j</span>] = <span class="var">A</span>[<span class="var">i</span>][<span class="var">j</span>] + <span class="var">B</span>[<span class="var">i</span>][<span class="var">j</span>];</code></pre>
+
+  <h3>Produit de deux matrices carrées (N×N)</h3>
+  <pre><code><span class="pp">#define N 3</span>
+
+<span class="type">int</span> <span class="var">A</span>[N][N] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>},{<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>},{<span class="num">7</span>,<span class="num">8</span>,<span class="num">9</span>}};
+<span class="type">int</span> <span class="var">B</span>[N][N] = {{<span class="num">9</span>,<span class="num">8</span>,<span class="num">7</span>},{<span class="num">6</span>,<span class="num">5</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">2</span>,<span class="num">1</span>}};
+<span class="type">int</span> <span class="var">P</span>[N][N] = {<span class="num">0</span>};  <span class="com">/* important : initialiser à 0 */</span>
+<span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">k</span>;
+
+<span class="com">/* P[i][j] = Σ A[i][k] * B[k][j]  pour k = 0..N-1 */</span>
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; N; <span class="var">j</span>++)
+        <span class="kw">for</span> (<span class="var">k</span> = <span class="num">0</span>; <span class="var">k</span> &lt; N; <span class="var">k</span>++)
+            <span class="var">P</span>[<span class="var">i</span>][<span class="var">j</span>] += <span class="var">A</span>[<span class="var">i</span>][<span class="var">k</span>] * <span class="var">B</span>[<span class="var">k</span>][<span class="var">j</span>];</code></pre>
+
+  <h3>Transposée d'une matrice</h3>
+  <pre><code><span class="com">/* Transposée : T[j][i] = M[i][j]
+   Si M est L×C alors T est C×L */</span>
+<span class="type">int</span> <span class="var">M</span>[L][C], <span class="var">T</span>[C][L];
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+        <span class="var">T</span>[<span class="var">j</span>][<span class="var">i</span>] = <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];</code></pre>
+
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>Remarque :</strong> une matrice carrée symétrique vérifie <code>M[i][j] == M[j][i]</code> pour tout i, j. Sa transposée est identique à elle-même.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ DIAGONALES -->
+<div class="section" id="diagonales">
+  <div class="section-tag">08 — Diagonales</div>
+  <h2>Opérations sur les diagonales d'une matrice carrée</h2>
+  <p>Pour une matrice carrée N×N, on distingue deux diagonales importantes.</p>
+
+  <div class="schema">Matrice M[4][4] — diagonales :
+
+        j=0   j=1   j=2   j=3
+  i=0 [  1  ]  2     3    [ 4  ]   ← diag secondaire : i+j = N-1
+  i=1   5    [  6  ][ 7  ]  8
+  i=2   9     10   [ 11 ] 12
+  i=3 [ 13 ]  14    15   [ 16 ]
+
+  Diagonale principale  : M[i][j] où i == j       → 1, 6, 11, 16
+  Diagonale secondaire  : M[i][j] où i+j == N-1   → 4, 7, 10, 13</div>
+
+  <h3>Somme de la diagonale principale</h3>
+  <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 4</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[N][N] = {
+        { <span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+        { <span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+        { <span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>},
+        {<span class="num">13</span>, <span class="num">14</span>, <span class="num">15</span>, <span class="num">16</span>}
+    };
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">trace</span> = <span class="num">0</span>;  <span class="com">/* trace = somme diag principale */</span>
+
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="var">trace</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>];    <span class="com">/* condition : j = i */</span>
+
+    <span class="fn">printf</span>(<span class="str">"Trace (somme diag principale) = %d\n"</span>, <span class="var">trace</span>);
+    <span class="com">/* Résultat : 1+6+11+16 = 34 */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+
+  <h3>Somme de la diagonale secondaire</h3>
+  <pre><code><span class="type">int</span> <span class="var">i</span>, <span class="var">somme_sec</span> = <span class="num">0</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+    <span class="var">somme_sec</span> += <span class="var">M</span>[<span class="var">i</span>][N - <span class="num">1</span> - <span class="var">i</span>];  <span class="com">/* condition : j = N-1-i */</span>
+
+<span class="fn">printf</span>(<span class="str">"Somme diag secondaire = %d\n"</span>, <span class="var">somme_sec</span>);
+<span class="com">/* Résultat : 4+7+10+13 = 34 */</span></code></pre>
+
+  <h3>Afficher uniquement les éléments diagonaux</h3>
+  <pre><code><span class="fn">printf</span>(<span class="str">"Diagonale principale  : "</span>);
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+    <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>]);
+
+<span class="fn">printf</span>(<span class="str">"\nDiagonale secondaire  : "</span>);
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+    <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">M</span>[<span class="var">i</span>][N - <span class="num">1</span> - <span class="var">i</span>]);</code></pre>
+
+  <h3>Vérifier si une matrice est symétrique</h3>
+  <pre><code><span class="type">int</span> <span class="var">sym</span> = <span class="num">1</span>;   <span class="com">/* hypothèse : symétrique */</span>
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N &amp;&amp; <span class="var">sym</span>; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; N &amp;&amp; <span class="var">sym</span>; <span class="var">j</span>++)
+        <span class="kw">if</span> (<span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] != <span class="var">M</span>[<span class="var">j</span>][<span class="var">i</span>])
+            <span class="var">sym</span> = <span class="num">0</span>;
+
+<span class="fn">printf</span>(<span class="str">"%s\n"</span>, <span class="var">sym</span> ? <span class="str">"Matrice symétrique"</span> : <span class="str">"Non symétrique"</span>);</code></pre>
+
+  <div class="callout success">
+    <span class="icon">✅</span>
+    <div><strong>Astuce :</strong> on ne teste que les éléments <em>au-dessus de la diagonale principale</em> (<code>j = i+1</code>) car comparer M[i][j] avec M[j][i] suffit — inutile de retester M[j][i] avec M[i][j].</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ COPIES -->
+<div class="section" id="copies">
+  <div class="section-tag">09 — Copies &amp; Transferts</div>
+  <h2>Copies entre vecteurs et matrices</h2>
+
+  <h3>Copier une ligne d'une matrice dans un vecteur</h3>
+  <pre><code><span class="pp">#define L 3</span>
+<span class="pp">#define C 4</span>
+
+<span class="type">int</span> <span class="var">M</span>[L][C] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>},{<span class="num">5</span>,<span class="num">6</span>,<span class="num">7</span>,<span class="num">8</span>},{<span class="num">9</span>,<span class="num">10</span>,<span class="num">11</span>,<span class="num">12</span>}};
+<span class="type">int</span> <span class="var">v</span>[C];          <span class="com">/* vecteur de taille C (nb colonnes) */</span>
+<span class="type">int</span> <span class="var">ligne</span> = <span class="num">1</span>;    <span class="com">/* on copie la ligne 1 */</span>
+<span class="type">int</span> <span class="var">j</span>;
+
+<span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+    <span class="var">v</span>[<span class="var">j</span>] = <span class="var">M</span>[<span class="var">ligne</span>][<span class="var">j</span>];
+<span class="com">/* v = {5, 6, 7, 8} */</span></code></pre>
+
+  <h3>Copier une colonne d'une matrice dans un vecteur</h3>
+  <pre><code><span class="type">int</span> <span class="var">col</span>[L];        <span class="com">/* vecteur de taille L (nb lignes) */</span>
+<span class="type">int</span> <span class="var">colonne</span> = <span class="num">2</span>;  <span class="com">/* on copie la colonne 2 */</span>
+<span class="type">int</span> <span class="var">i</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+    <span class="var">col</span>[<span class="var">i</span>] = <span class="var">M</span>[<span class="var">i</span>][<span class="var">colonne</span>];
+<span class="com">/* col = {3, 7, 11} */</span></code></pre>
+
+  <h3>Copier un vecteur dans une ligne d'une matrice</h3>
+  <pre><code><span class="type">int</span> <span class="var">v</span>[C] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>};
+<span class="type">int</span> <span class="var">dest_ligne</span> = <span class="num">2</span>;
+
+<span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+    <span class="var">M</span>[<span class="var">dest_ligne</span>][<span class="var">j</span>] = <span class="var">v</span>[<span class="var">j</span>];
+<span class="com">/* La ligne 2 de M est remplacée par v */</span></code></pre>
+
+  <h3>Copier deux vecteurs dans une matrice (lignes)</h3>
+  <pre><code><span class="com">/* On place v1 en ligne 0 et v2 en ligne 1 d'une matrice 2×C */</span>
+<span class="pp">#define C 4</span>
+
+<span class="type">int</span> <span class="var">v1</span>[C] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>};
+<span class="type">int</span> <span class="var">v2</span>[C] = {<span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">8</span>};
+<span class="type">int</span> <span class="var">M</span>[<span class="num">2</span>][C];
+<span class="type">int</span> <span class="var">j</span>;
+
+<span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++) {
+    <span class="var">M</span>[<span class="num">0</span>][<span class="var">j</span>] = <span class="var">v1</span>[<span class="var">j</span>];   <span class="com">/* v1 → ligne 0 */</span>
+    <span class="var">M</span>[<span class="num">1</span>][<span class="var">j</span>] = <span class="var">v2</span>[<span class="var">j</span>];   <span class="com">/* v2 → ligne 1 */</span>
+}
+<span class="com">/* M = {{ 1,2,3,4 }, { 5,6,7,8 }} */</span></code></pre>
+
+  <h3>Copier une matrice entière dans un vecteur (linéarisation)</h3>
+  <pre><code><span class="com">/* Aplatir M[L][C] → vecteur de taille L*C (ligne par ligne) */</span>
+<span class="type">int</span> <span class="var">M</span>[L][C] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>},{<span class="num">5</span>,<span class="num">6</span>,<span class="num">7</span>,<span class="num">8</span>},{<span class="num">9</span>,<span class="num">10</span>,<span class="num">11</span>,<span class="num">12</span>}};
+<span class="type">int</span> <span class="var">v</span>[L * C];
+<span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">k</span> = <span class="num">0</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+        <span class="var">v</span>[<span class="var">k</span>++] = <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+<span class="com">/* v = {1,2,3,4,5,6,7,8,9,10,11,12} */</span></code></pre>
+
+  <h3>Reconstituer une matrice depuis un vecteur (délinéarisation)</h3>
+  <pre><code><span class="com">/* Vecteur → matrice L×C */</span>
+<span class="type">int</span> <span class="var">v</span>[L * C] = {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>,<span class="num">7</span>,<span class="num">8</span>,<span class="num">9</span>,<span class="num">10</span>,<span class="num">11</span>,<span class="num">12</span>};
+<span class="type">int</span> <span class="var">M</span>[L][C];
+<span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">k</span> = <span class="num">0</span>;
+
+<span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++)
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++)
+        <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] = <span class="var">v</span>[<span class="var">k</span>++];
+<span class="com">/* équivalence : M[i][j] = v[i*C + j] */</span></code></pre>
+
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>Formule universelle :</strong> l'indice dans le vecteur linéarisé correspondant à <code>M[i][j]</code> est <code>i * C + j</code>. C'est aussi comment le compilateur stocke les matrices en mémoire.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ FONCTIONS TABLEAU -->
+<div class="section" id="fonctions-tab">
+  <div class="section-tag">10 — Fonctions</div>
+  <h2>Passer un tableau à une fonction</h2>
+  <p>En C, les tableaux sont <strong>toujours passés par adresse</strong>. La fonction reçoit un pointeur vers le premier élément. Cela signifie que les modifications dans la fonction <em>affectent le tableau original</em>.</p>
+
+  <pre><code><span class="com">/* Tableau 1D : int t[] ou int *t — équivalents dans un paramètre */</span>
+<span class="type">void</span> <span class="fn">afficher</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {        <span class="com">/* n = taille obligatoire */</span>
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="fn">printf</span>(<span class="str">"[ "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"]\n"</span>);
+}
+
+<span class="com">/* Tableau 2D : on DOIT préciser le nombre de colonnes */</span>
+<span class="type">void</span> <span class="fn">afficher2D</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">l</span>, <span class="type">int</span> <span class="var">c</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">l</span>; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"| "</span>);
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">c</span>; <span class="var">j</span>++)
+            <span class="fn">printf</span>(<span class="str">"%4d"</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        <span class="fn">printf</span>(<span class="str">" |\n"</span>);
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">v</span>[<span class="num">5</span>] = {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>};
+    <span class="type">int</span> <span class="var">M</span>[L][C] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>},{<span class="num">5</span>,<span class="num">6</span>,<span class="num">7</span>,<span class="num">8</span>},{<span class="num">9</span>,<span class="num">10</span>,<span class="num">11</span>,<span class="num">12</span>}};
+
+    <span class="fn">afficher</span>(<span class="var">v</span>, <span class="num">5</span>);
+    <span class="fn">afficher2D</span>(<span class="var">M</span>, L, C);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <div>Pour un tableau 2D, le compilateur <strong>doit connaître le nombre de colonnes</strong> au moment de la compilation pour calculer les offsets. On peut omettre la 1ʳᵉ dimension mais pas les suivantes. Alternative : passer un pointeur simple et calculer manuellement <code>i*C+j</code>.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ PROC & FONC -->
+<div class="section" id="proc-fonc">
+  <div class="section-tag">11 — Procédures</div>
+  <h2>Procédures sur tableaux (type void)</h2>
+  <p>Une <strong>procédure</strong> est une fonction qui ne retourne rien (<code>void</code>). Elle agit directement sur le tableau passé en paramètre.</p>
+
+  <h3>Remplir un tableau avec des valeurs aléatoires</h3>
+  <pre><code><span class="pp">#include &lt;stdlib.h&gt;</span>
+<span class="pp">#include &lt;time.h&gt;</span>
+
+<span class="com">/* Procédure : remplit t avec des valeurs entre min et max */</span>
+<span class="type">void</span> <span class="fn">remplir_aleatoire</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>, <span class="type">int</span> <span class="var">min</span>, <span class="type">int</span> <span class="var">max</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="fn">srand</span>(<span class="fn">time</span>(NULL));   <span class="com">/* graine aléatoire */</span>
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="var">t</span>[<span class="var">i</span>] = <span class="var">min</span> + <span class="fn">rand</span>() % (<span class="var">max</span> - <span class="var">min</span> + <span class="num">1</span>);
+}
+
+<span class="com">/* Procédure : trier un tableau par sélection */</span>
+<span class="type">void</span> <span class="fn">tri_selection</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">i_min</span>, <span class="var">tmp</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span> - <span class="num">1</span>; <span class="var">i</span>++) {
+        <span class="var">i_min</span> = <span class="var">i</span>;
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; <span class="var">n</span>; <span class="var">j</span>++)
+            <span class="kw">if</span> (<span class="var">t</span>[<span class="var">j</span>] &lt; <span class="var">t</span>[<span class="var">i_min</span>]) <span class="var">i_min</span> = <span class="var">j</span>;
+        <span class="com">/* échange t[i] ↔ t[i_min] */</span>
+        <span class="var">tmp</span> = <span class="var">t</span>[<span class="var">i</span>]; <span class="var">t</span>[<span class="var">i</span>] = <span class="var">t</span>[<span class="var">i_min</span>]; <span class="var">t</span>[<span class="var">i_min</span>] = <span class="var">tmp</span>;
+    }
+}</code></pre>
+
+  <h3>Procédures sur matrices</h3>
+  <pre><code><span class="com">/* Multiplier toute la matrice par un scalaire */</span>
+<span class="type">void</span> <span class="fn">multiplier_scalaire</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">l</span>, <span class="type">int</span> <span class="var">c</span>, <span class="type">int</span> <span class="var">k</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">l</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">c</span>; <span class="var">j</span>++)
+            <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] *= <span class="var">k</span>;
+}
+
+<span class="com">/* Mettre à zéro la diagonale principale */</span>
+<span class="type">void</span> <span class="fn">zero_diagonale</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>] = <span class="num">0</span>;
+}
+
+<span class="com">/* Copier une ligne de M dans un vecteur — procédure */</span>
+<span class="type">void</span> <span class="fn">extraire_ligne</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">ligne</span>, <span class="type">int</span> <span class="var">c</span>, <span class="type">int</span> <span class="var">v</span>[]) {
+    <span class="type">int</span> <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">c</span>; <span class="var">j</span>++)
+        <span class="var">v</span>[<span class="var">j</span>] = <span class="var">M</span>[<span class="var">ligne</span>][<span class="var">j</span>];
+}
+
+<span class="com">/* Copier une colonne de M dans un vecteur — procédure */</span>
+<span class="type">void</span> <span class="fn">extraire_colonne</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">col</span>, <span class="type">int</span> <span class="var">l</span>, <span class="type">int</span> <span class="var">v</span>[]) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">l</span>; <span class="var">i</span>++)
+        <span class="var">v</span>[<span class="var">i</span>] = <span class="var">M</span>[<span class="var">i</span>][<span class="var">col</span>];
+}</code></pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════ FONCTIONS RETOUR -->
+<div class="section" id="fonc-retour">
+  <div class="section-tag">12 — Fonctions avec retour</div>
+  <h2>Fonctions qui retournent une valeur</h2>
+
+  <h3>Fonctions sur vecteurs</h3>
+  <pre><code><span class="com">/* Retourne la somme d'un tableau */</span>
+<span class="type">int</span> <span class="fn">somme</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">s</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++) <span class="var">s</span> += <span class="var">t</span>[<span class="var">i</span>];
+    <span class="kw">return</span> <span class="var">s</span>;
+}
+
+<span class="com">/* Retourne le maximum d'un tableau */</span>
+<span class="type">int</span> <span class="fn">maximum</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">m</span> = <span class="var">t</span>[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] &gt; <span class="var">m</span>) <span class="var">m</span> = <span class="var">t</span>[<span class="var">i</span>];
+    <span class="kw">return</span> <span class="var">m</span>;
+}
+
+<span class="com">/* Retourne l'indice du maximum */</span>
+<span class="type">int</span> <span class="fn">indice_max</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">i_max</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] &gt; <span class="var">t</span>[<span class="var">i_max</span>]) <span class="var">i_max</span> = <span class="var">i</span>;
+    <span class="kw">return</span> <span class="var">i_max</span>;
+}
+
+<span class="com">/* Retourne 1 si un élément est présent, 0 sinon */</span>
+<span class="type">int</span> <span class="fn">contient</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>, <span class="type">int</span> <span class="var">val</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">if</span> (<span class="var">t</span>[<span class="var">i</span>] == <span class="var">val</span>) <span class="kw">return</span> <span class="num">1</span>;  <span class="com">/* retour anticipé */</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+
+  <h3>Fonctions sur matrices</h3>
+  <pre><code><span class="com">/* Retourne la trace (somme diagonale principale) */</span>
+<span class="type">int</span> <span class="fn">trace</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">s</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>];
+    <span class="kw">return</span> <span class="var">s</span>;
+}
+
+<span class="com">/* Retourne 1 si la matrice est symétrique, 0 sinon */</span>
+<span class="type">int</span> <span class="fn">est_symetrique</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; <span class="var">n</span>; <span class="var">j</span>++)
+            <span class="kw">if</span> (<span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] != <span class="var">M</span>[<span class="var">j</span>][<span class="var">i</span>]) <span class="kw">return</span> <span class="num">0</span>;
+    <span class="kw">return</span> <span class="num">1</span>;
+}
+
+<span class="com">/* Retourne la somme d'une ligne donnée */</span>
+<span class="type">int</span> <span class="fn">somme_ligne</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">i</span>, <span class="type">int</span> <span class="var">c</span>) {
+    <span class="type">int</span> <span class="var">j</span>, <span class="var">s</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">c</span>; <span class="var">j</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+    <span class="kw">return</span> <span class="var">s</span>;
+}
+
+<span class="com">/* Retourne la somme d'une colonne donnée */</span>
+<span class="type">int</span> <span class="fn">somme_colonne</span>(<span class="type">int</span> <span class="var">M</span>[][C], <span class="type">int</span> <span class="var">j</span>, <span class="type">int</span> <span class="var">l</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">s</span> = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">l</span>; <span class="var">i</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+    <span class="kw">return</span> <span class="var">s</span>;
+}</code></pre>
+
+  <div class="callout success">
+    <span class="icon">✅</span>
+    <div><strong>Bonne pratique :</strong> déclarer les prototypes de fonctions <em>avant</em> <code>main()</code> et mettre les définitions <em>après</em>. Cela permet d'organiser le code proprement et d'éviter les erreurs de déclaration implicite.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ EXO AVANCÉ -->
+<div class="section" id="exo-avance">
+  <div class="section-tag">13 — Exercices Avancés</div>
+  <h2>Exercices corrigés — Matrices</h2>
+
+  <div class="exercises">
+    <!-- EXO MATRICE 1 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge med">Moyen</span>
+        <h4>Exercice 4 — Sommes des lignes et colonnes</h4>
+      </div>
+      <p>Pour une matrice 3×4, calculer et afficher la somme de chaque ligne et la somme de chaque colonne.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define L 3</span>
+<span class="pp">#define C 4</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[L][C] = {
+        { <span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+        { <span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+        { <span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>}
+    };
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">s</span>;
+
+    <span class="fn">printf</span>(<span class="str">"Sommes des lignes :\n"</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++) {
+        <span class="var">s</span> = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+        <span class="fn">printf</span>(<span class="str">"  Somme ligne %d = %d\n"</span>, <span class="var">i</span>, <span class="var">s</span>);
+    }
+    <span class="fn">printf</span>(<span class="str">"Sommes des colonnes :\n"</span>);
+    <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; C; <span class="var">j</span>++) {
+        <span class="var">s</span> = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; L; <span class="var">i</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+        <span class="fn">printf</span>(<span class="str">"  Somme colonne %d = %d\n"</span>, <span class="var">j</span>, <span class="var">s</span>);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="com">/* Sortie :
+   Somme ligne 0 = 10  | Somme ligne 1 = 26 | Somme ligne 2 = 42
+   Somme colonne 0 = 15 | col 1 = 18 | col 2 = 21 | col 3 = 24 */</span></code></pre>
+      </div>
+    </div>
+
+    <!-- EXO MATRICE 2 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge med">Moyen</span>
+        <h4>Exercice 5 — Diagonale et triangles</h4>
+      </div>
+      <p>Pour une matrice carrée 4×4 : afficher la diagonale principale, calculer la somme de la diagonale secondaire, et afficher séparément le triangle supérieur et le triangle inférieur.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 4</span>
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[N][N] = {
+        { <span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+        { <span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+        { <span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>},
+        {<span class="num">13</span>, <span class="num">14</span>, <span class="num">15</span>, <span class="num">16</span>}
+    };
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">s</span> = <span class="num">0</span>;
+
+    <span class="com">/* Diagonale principale */</span>
+    <span class="fn">printf</span>(<span class="str">"Diag principale : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"\n"</span>);
+
+    <span class="com">/* Somme diagonale secondaire */</span>
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++) <span class="var">s</span> += <span class="var">M</span>[<span class="var">i</span>][N - <span class="num">1</span> - <span class="var">i</span>];
+    <span class="fn">printf</span>(<span class="str">"Somme diag secondaire = %d\n"</span>, <span class="var">s</span>);
+
+    <span class="com">/* Triangle supérieur (j > i) */</span>
+    <span class="fn">printf</span>(<span class="str">"Triangle supérieur : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; N; <span class="var">j</span>++)
+            <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+
+    <span class="com">/* Triangle inférieur (j < i) */</span>
+    <span class="fn">printf</span>(<span class="str">"\nTriangle inférieur : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">1</span>; <span class="var">i</span> &lt; N; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">i</span>; <span class="var">j</span>++)
+            <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+    <span class="fn">printf</span>(<span class="str">"\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- EXO MATRICE 3 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge hard">Difficile</span>
+        <h4>Exercice 6 — Transposée en place d'une matrice carrée</h4>
+      </div>
+      <p>Calculer la transposée d'une matrice carrée N×N <strong>sans tableau auxiliaire</strong>, en effectuant uniquement des échanges M[i][j] ↔ M[j][i].</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 3</span>
+
+<span class="type">void</span> <span class="fn">afficher</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"  |"</span>);
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">n</span>; <span class="var">j</span>++) <span class="fn">printf</span>(<span class="str">"%4d"</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        <span class="fn">printf</span>(<span class="str">"  |\n"</span>);
+    }
+}
+
+<span class="type">void</span> <span class="fn">transposer_en_place</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">tmp</span>;
+    <span class="com">/* On n'échange que la moitié triangulaire supérieure avec inférieure */</span>
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="var">i</span> + <span class="num">1</span>; <span class="var">j</span> &lt; <span class="var">n</span>; <span class="var">j</span>++) {
+            <span class="var">tmp</span>        = <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>];
+            <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]   = <span class="var">M</span>[<span class="var">j</span>][<span class="var">i</span>];
+            <span class="var">M</span>[<span class="var">j</span>][<span class="var">i</span>]   = <span class="var">tmp</span>;
+        }
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[N][N] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>},{<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>},{<span class="num">7</span>,<span class="num">8</span>,<span class="num">9</span>}};
+
+    <span class="fn">printf</span>(<span class="str">"Avant transposition :\n"</span>);  <span class="fn">afficher</span>(<span class="var">M</span>, N);
+
+    <span class="fn">transposer_en_place</span>(<span class="var">M</span>, N);
+
+    <span class="fn">printf</span>(<span class="str">"Après transposition :\n"</span>); <span class="fn">afficher</span>(<span class="var">M</span>, N);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="com">/* Avant :  1 2 3 / 4 5 6 / 7 8 9
+   Après :  1 4 7 / 2 5 8 / 3 6 9  */</span></code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ EXO FONCTIONS -->
+<div class="section" id="exo-fonctions">
+  <div class="section-tag">14 — Exercices Fonctions</div>
+  <h2>Exercices corrigés — Tableaux avec fonctions</h2>
+
+  <div class="exercises">
+    <!-- EXO FONC 1 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge med">Moyen</span>
+        <h4>Exercice 7 — Programme complet structuré en fonctions</h4>
+      </div>
+      <p>Écrire un programme qui saisit un tableau de N entiers via une procédure <code>saisir()</code>, le trie via une procédure <code>tri_bulles()</code>, puis affiche sa somme et son maximum via des fonctions.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 6</span>
+
+<span class="com">/* ── Prototypes ───────────────────────────────────────────── */</span>
+<span class="type">void</span>  <span class="fn">saisir</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>);
+<span class="type">void</span>  <span class="fn">afficher</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>);
+<span class="type">void</span>  <span class="fn">tri_bulles</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>);
+<span class="type">int</span>   <span class="fn">somme</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>);
+<span class="type">int</span>   <span class="fn">maximum</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>);
+
+<span class="com">/* ── main ─────────────────────────────────────────────────── */</span>
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">t</span>[N];
+
+    <span class="fn">saisir</span>(<span class="var">t</span>, N);
+    <span class="fn">printf</span>(<span class="str">"Avant tri  : "</span>); <span class="fn">afficher</span>(<span class="var">t</span>, N);
+
+    <span class="fn">tri_bulles</span>(<span class="var">t</span>, N);
+    <span class="fn">printf</span>(<span class="str">"Après tri  : "</span>); <span class="fn">afficher</span>(<span class="var">t</span>, N);
+
+    <span class="fn">printf</span>(<span class="str">"Somme  = %d\n"</span>, <span class="fn">somme</span>(<span class="var">t</span>, N));
+    <span class="fn">printf</span>(<span class="str">"Maximum = %d\n"</span>, <span class="fn">maximum</span>(<span class="var">t</span>, N));
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="com">/* ── Définitions ──────────────────────────────────────────── */</span>
+<span class="type">void</span> <span class="fn">saisir</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"t[%d] = "</span>, <span class="var">i</span>); <span class="fn">scanf</span>(<span class="str">"%d"</span>, &amp;<span class="var">t</span>[<span class="var">i</span>]);
+    }
+}
+
+<span class="type">void</span> <span class="fn">afficher</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="fn">printf</span>(<span class="str">"[ "</span>);
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++) <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">t</span>[<span class="var">i</span>]);
+    <span class="fn">printf</span>(<span class="str">"]\n"</span>);
+}
+
+<span class="type">void</span> <span class="fn">tri_bulles</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>, <span class="var">tmp</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span> - <span class="num">1</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span> = <span class="num">0</span>; <span class="var">j</span> &lt; <span class="var">n</span> - <span class="num">1</span> - <span class="var">i</span>; <span class="var">j</span>++)
+            <span class="kw">if</span> (<span class="var">t</span>[<span class="var">j</span>] &gt; <span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>]) {
+                <span class="var">tmp</span>=<span class="var">t</span>[<span class="var">j</span>]; <span class="var">t</span>[<span class="var">j</span>]=<span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>]; <span class="var">t</span>[<span class="var">j</span>+<span class="num">1</span>]=<span class="var">tmp</span>;
+            }
+}
+
+<span class="type">int</span> <span class="fn">somme</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">s</span>=<span class="num">0</span>;
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) <span class="var">s</span>+=<span class="var">t</span>[<span class="var">i</span>];
+    <span class="kw">return</span> <span class="var">s</span>;
+}
+
+<span class="type">int</span> <span class="fn">maximum</span>(<span class="type">int</span> <span class="var">t</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">m</span>=<span class="var">t</span>[<span class="num">0</span>];
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">1</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) <span class="kw">if</span>(<span class="var">t</span>[<span class="var">i</span>]&gt;<span class="var">m</span>) <span class="var">m</span>=<span class="var">t</span>[<span class="var">i</span>];
+    <span class="kw">return</span> <span class="var">m</span>;
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- EXO FONC 2 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge hard">Difficile</span>
+        <h4>Exercice 8 — Copier la diagonale dans un vecteur, puis reconstruire</h4>
+      </div>
+      <p>Écrire deux fonctions : <code>diag_vers_vecteur()</code> qui copie la diagonale principale d'une matrice N×N dans un vecteur, et <code>vecteur_vers_diag()</code> qui fait l'opération inverse.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 4</span>
+
+<span class="com">/* Copie la diagonale principale de M dans v */</span>
+<span class="type">void</span> <span class="fn">diag_vers_vecteur</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">v</span>[], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="var">v</span>[<span class="var">i</span>] = <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>];
+}
+
+<span class="com">/* Écrit v dans la diagonale principale de M */</span>
+<span class="type">void</span> <span class="fn">vecteur_vers_diag</span>(<span class="type">int</span> <span class="var">v</span>[], <span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="kw">for</span> (<span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="var">n</span>; <span class="var">i</span>++)
+        <span class="var">M</span>[<span class="var">i</span>][<span class="var">i</span>] = <span class="var">v</span>[<span class="var">i</span>];
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[N][N] = {
+        { <span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+        { <span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+        { <span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>},
+        {<span class="num">13</span>, <span class="num">14</span>, <span class="num">15</span>, <span class="num">16</span>}
+    };
+    <span class="type">int</span> <span class="var">diag</span>[N], <span class="var">i</span>;
+    <span class="type">int</span> <span class="var">nouvelle_diag</span>[N] = {<span class="num">100</span>, <span class="num">200</span>, <span class="num">300</span>, <span class="num">400</span>};
+
+    <span class="com">/* Extraction */</span>
+    <span class="fn">diag_vers_vecteur</span>(<span class="var">M</span>, <span class="var">diag</span>, N);
+    <span class="fn">printf</span>(<span class="str">"Diagonale extraite : "</span>);
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;N; <span class="var">i</span>++) <span class="fn">printf</span>(<span class="str">"%d "</span>, <span class="var">diag</span>[<span class="var">i</span>]);
+
+    <span class="com">/* Remplacement de la diagonale */</span>
+    <span class="fn">vecteur_vers_diag</span>(<span class="var">nouvelle_diag</span>, <span class="var">M</span>, N);
+    <span class="fn">printf</span>(<span class="str">"\nNouvelle diag dans M : M[0][0]=%d  M[3][3]=%d\n"</span>,
+           <span class="var">M</span>[<span class="num">0</span>][<span class="num">0</span>], <span class="var">M</span>[<span class="num">3</span>][<span class="num">3</span>]);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+<span class="com">/* Sortie :
+   Diagonale extraite : 1 6 11 16
+   Nouvelle diag dans M : M[0][0]=100  M[3][3]=400 */</span></code></pre>
+      </div>
+    </div>
+
+    <!-- EXO FONC 3 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge bonus">Bonus</span>
+        <h4>Exercice 9 — Programme complet : fusion de deux vecteurs en matrice</h4>
+      </div>
+      <p>Écrire un programme qui saisit deux vecteurs de taille N, les stocke dans les deux lignes d'une matrice 2×N via une procédure, puis calcule la somme de chaque colonne via une fonction, et enfin affiche la matrice et les sommes.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 5</span>
+
+<span class="type">void</span> <span class="fn">saisir_vecteur</span>(<span class="type">int</span> <span class="var">v</span>[], <span class="type">int</span> <span class="var">n</span>, <span class="type">char</span> <span class="var">nom</span>) {
+    <span class="type">int</span> <span class="var">i</span>;
+    <span class="fn">printf</span>(<span class="str">"Saisir vecteur %c :\n"</span>, <span class="var">nom</span>);
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) { <span class="fn">printf</span>(<span class="str">"  [%d]="</span>,<span class="var">i</span>); <span class="fn">scanf</span>(<span class="str">"%d"</span>,&amp;<span class="var">v</span>[<span class="var">i</span>]); }
+}
+
+<span class="com">/* Fusionne v1 (ligne 0) et v2 (ligne 1) dans la matrice */</span>
+<span class="type">void</span> <span class="fn">fusionner</span>(<span class="type">int</span> <span class="var">v1</span>[], <span class="type">int</span> <span class="var">v2</span>[], <span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;<span class="var">n</span>; <span class="var">j</span>++) { <span class="var">M</span>[<span class="num">0</span>][<span class="var">j</span>]=<span class="var">v1</span>[<span class="var">j</span>]; <span class="var">M</span>[<span class="num">1</span>][<span class="var">j</span>]=<span class="var">v2</span>[<span class="var">j</span>]; }
+}
+
+<span class="com">/* Retourne la somme de la colonne j d'une matrice 2×N */</span>
+<span class="type">int</span> <span class="fn">somme_col</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">j</span>) {
+    <span class="kw">return</span> <span class="var">M</span>[<span class="num">0</span>][<span class="var">j</span>] + <span class="var">M</span>[<span class="num">1</span>][<span class="var">j</span>];
+}
+
+<span class="type">void</span> <span class="fn">afficher_matrice</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">l</span>, <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">l</span>; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"  | "</span>);
+        <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;<span class="var">n</span>; <span class="var">j</span>++) <span class="fn">printf</span>(<span class="str">"%5d"</span>,<span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        <span class="fn">printf</span>(<span class="str">"  |\n"</span>);
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">v1</span>[N], <span class="var">v2</span>[N], <span class="var">M</span>[<span class="num">2</span>][N], <span class="var">j</span>;
+
+    <span class="fn">saisir_vecteur</span>(<span class="var">v1</span>, N, <span class="str">'A'</span>);
+    <span class="fn">saisir_vecteur</span>(<span class="var">v2</span>, N, <span class="str">'B'</span>);
+    <span class="fn">fusionner</span>(<span class="var">v1</span>, <span class="var">v2</span>, <span class="var">M</span>, N);
+
+    <span class="fn">printf</span>(<span class="str">"\nMatrice résultante (2x%d) :\n"</span>, N);
+    <span class="fn">afficher_matrice</span>(<span class="var">M</span>, <span class="num">2</span>, N);
+
+    <span class="fn">printf</span>(<span class="str">"Sommes par colonne : "</span>);
+    <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;N; <span class="var">j</span>++) <span class="fn">printf</span>(<span class="str">"%5d"</span>, <span class="fn">somme_col</span>(<span class="var">M</span>, <span class="var">j</span>));
+    <span class="fn">printf</span>(<span class="str">"\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- EXO FONC 4 -->
+    <div class="exercise-card">
+      <div class="ex-header">
+        <span class="ex-badge bonus">Bonus</span>
+        <h4>Exercice 10 — Matrice identité &amp; vérification</h4>
+      </div>
+      <p>Écrire une procédure <code>identite()</code> qui remplit une matrice N×N avec la matrice identité (1 sur la diagonale, 0 partout ailleurs), et une fonction <code>est_identite()</code> qui retourne 1 si une matrice est l'identité.</p>
+      <div class="correction">
+        <div class="correction-title">✅ Correction</div>
+        <pre><code><span class="pp">#include &lt;stdio.h&gt;</span>
+<span class="pp">#define N 4</span>
+
+<span class="type">void</span> <span class="fn">identite</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;<span class="var">n</span>; <span class="var">j</span>++)
+            <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] = (<span class="var">i</span> == <span class="var">j</span>) ? <span class="num">1</span> : <span class="num">0</span>;   <span class="com">/* opérateur ternaire */</span>
+}
+
+<span class="type">int</span> <span class="fn">est_identite</span>(<span class="type">int</span> <span class="var">M</span>[][N], <span class="type">int</span> <span class="var">n</span>) {
+    <span class="type">int</span> <span class="var">i</span>, <span class="var">j</span>;
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++)
+        <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;<span class="var">n</span>; <span class="var">j</span>++) {
+            <span class="kw">if</span> (<span class="var">i</span>==<span class="var">j</span> &amp;&amp; <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] != <span class="num">1</span>) <span class="kw">return</span> <span class="num">0</span>;
+            <span class="kw">if</span> (<span class="var">i</span>!=<span class="var">j</span> &amp;&amp; <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>] != <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+        }
+    <span class="kw">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> <span class="var">M</span>[N][N], <span class="var">i</span>, <span class="var">j</span>;
+
+    <span class="fn">identite</span>(<span class="var">M</span>, N);
+
+    <span class="fn">printf</span>(<span class="str">"Matrice identité %dx%d :\n"</span>, N, N);
+    <span class="kw">for</span> (<span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;N; <span class="var">i</span>++) {
+        <span class="fn">printf</span>(<span class="str">"  |"</span>);
+        <span class="kw">for</span> (<span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;N; <span class="var">j</span>++) <span class="fn">printf</span>(<span class="str">"%3d"</span>, <span class="var">M</span>[<span class="var">i</span>][<span class="var">j</span>]);
+        <span class="fn">printf</span>(<span class="str">"  |\n"</span>);
+    }
+    <span class="fn">printf</span>(<span class="str">"est_identite ? %s\n"</span>, <span class="fn">est_identite</span>(<span class="var">M</span>,N) ? <span class="str">"OUI"</span> : <span class="str">"NON"</span>);
+
+    <span class="var">M</span>[<span class="num">0</span>][<span class="num">0</span>] = <span class="num">99</span>;  <span class="com">/* on corrompt la matrice */</span>
+    <span class="fn">printf</span>(<span class="str">"Après modification : est_identite ? %s\n"</span>,
+           <span class="fn">est_identite</span>(<span class="var">M</span>,N) ? <span class="str">"OUI"</span> : <span class="str">"NON"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <span class="icon">🎯</span>
+    <div><strong>Récapitulatif des concepts couverts :</strong> tableaux 1D et 2D, saisie/affichage, tri bulles et sélection, recherche, diagonales principale/secondaire, triangles, transposée, copies vecteur ↔ matrice, linéarisation, procédures et fonctions avec tableaux, prototypes, structuration d'un programme complet.</div>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* Highlight active nav link on scroll */
+const sections = document.querySelectorAll('.section');
+const links    = document.querySelectorAll('.nav-link');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

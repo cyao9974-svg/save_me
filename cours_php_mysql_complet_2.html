@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours PHP/MySQL — Application CRUD Complète</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap');
+:root {
+  --bg:#0d0f14;--surface:#151820;--surface2:#1c2030;--border:#252a3a;
+  --accent:#5b8af5;--accent2:#a78bfa;--accent3:#34d399;--warn:#fbbf24;
+  --danger:#f87171;--text:#e2e8f0;--muted:#64748b;--code-bg:#0a0c12;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;}
+#sidebar{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:1.5rem 0;z-index:100;}
+#sidebar .logo{padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem;}
+#sidebar .logo span{font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:.3rem;}
+#sidebar .logo h2{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-group{margin-bottom:.5rem;}
+.nav-group-title{font-size:.65rem;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;padding:.5rem 1.5rem .3rem;}
+.nav-link{display:block;padding:.5rem 1.5rem;font-size:.85rem;color:var(--muted);text-decoration:none;transition:all .2s;border-left:2px solid transparent;}
+.nav-link:hover{color:var(--text);background:var(--surface2);}
+.nav-link.active{color:var(--accent);border-left-color:var(--accent);background:rgba(91,138,245,.06);}
+main{margin-left:260px;padding:3rem 4rem;max-width:1100px;}
+.section{padding-top:3rem;margin-bottom:4rem;border-top:1px solid var(--border);}
+.section:first-child{border-top:none;}
+.section-tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.5rem;}
+.section h2{font-size:2rem;font-weight:800;margin-bottom:1rem;line-height:1.2;}
+.section h3{font-size:1.2rem;font-weight:700;margin:2rem 0 .8rem;color:var(--accent2);}
+.section h4{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem;color:var(--warn);}
+.section p{color:#94a3b8;margin-bottom:1rem;font-size:.95rem;}
+.hero{background:linear-gradient(135deg,rgba(91,138,245,.12),rgba(167,139,250,.08));border:1px solid rgba(91,138,245,.25);border-radius:16px;padding:2.5rem;margin-bottom:3rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(167,139,250,.15),transparent 70%);pointer-events:none;}
+.hero .tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.8rem;}
+.hero h1{font-size:2.2rem;font-weight:800;margin-bottom:.8rem;}
+.hero p{color:#94a3b8;font-size:1rem;max-width:600px;margin:0;}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;overflow-x:auto;margin:1rem 0 1.5rem;position:relative;}
+pre .file-label{position:absolute;top:.6rem;right:.8rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);background:var(--surface);padding:.15rem .5rem;border-radius:4px;border:1px solid var(--border);}
+code{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:#c9d1d9;line-height:1.8;}
+pre code{color:inherit;}
+.kw{color:#ff79c6;}.fn{color:#50fa7b;}.str{color:#f1fa8c;}.com{color:#6272a4;font-style:italic;}
+.var{color:#8be9fd;}.num{color:#bd93f9;}.th{color:#ff5555;}.attr{color:#50fa7b;}.val{color:#f1fa8c;}.cls{color:#8be9fd;}
+.callout{border-radius:10px;padding:1rem 1.2rem;margin:1.2rem 0;font-size:.9rem;display:flex;gap:.8rem;align-items:flex-start;}
+.callout .icon{font-size:1.1rem;flex-shrink:0;margin-top:.05rem;}
+.callout.info{background:rgba(91,138,245,.08);border:1px solid rgba(91,138,245,.25);}
+.callout.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:#fbbf24;}
+.callout.success{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);color:#34d399;}
+.callout.danger{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:#f87171;}
+.schema{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#94a3b8;margin:1rem 0;white-space:pre;overflow-x:auto;line-height:1.6;}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.85rem;}
+th{background:var(--surface2);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:.75rem 1rem;border-bottom:1px solid var(--border);color:#94a3b8;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+.exercises{display:grid;gap:1rem;margin-top:1.5rem;}
+.exercise-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;}
+.exercise-card .ex-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem;}
+.ex-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.2rem .6rem;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;}
+.ex-badge.easy{background:rgba(52,211,153,.15);color:var(--accent3);}
+.ex-badge.med{background:rgba(251,191,36,.15);color:var(--warn);}
+.ex-badge.hard{background:rgba(248,113,113,.15);color:var(--danger);}
+.ex-badge.bonus{background:rgba(167,139,250,.15);color:var(--accent2);}
+.exercise-card h4{color:var(--text);font-size:.95rem;margin:0;font-weight:600;}
+.exercise-card p{font-size:.85rem;color:var(--muted);margin:0;}
+.exercise-card ul{padding-left:1.2rem;margin-top:.5rem;}
+.exercise-card li{font-size:.85rem;color:#94a3b8;margin-bottom:.3rem;}
+
+/* ── Accordéon code exercice ── */
+.ex-toggle{background:none;border:1px solid var(--border);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.35rem .9rem;border-radius:6px;cursor:pointer;margin-top:.9rem;transition:all .2s;letter-spacing:.05em;}
+.ex-toggle:hover{background:rgba(91,138,245,.12);border-color:var(--accent);}
+.ex-code{display:none;margin-top:1rem;}
+.ex-code.open{display:block;}
+.ex-code pre{margin:.5rem 0 1rem;}
+.ex-code .file-tab{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent2);background:var(--surface);border:1px solid var(--border);border-bottom:none;padding:.3rem .8rem;border-radius:6px 6px 0 0;display:inline-block;margin-top:.8rem;}
+.ex-code pre{border-radius:0 6px 6px 6px;margin-top:0;}
+
+@media(max-width:900px){#sidebar{display:none;}main{margin-left:0;padding:2rem 1.2rem;}}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="logo">
+    <span>PHP · MySQL · PDO</span>
+    <h2>Cours CRUD Complet</h2>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Introduction</div>
+    <a href="#intro" class="nav-link active">Vue d'ensemble</a>
+    <a href="#architecture" class="nav-link">Architecture</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Base de données</div>
+    <a href="#sql" class="nav-link">Modélisation SQL</a>
+    <a href="#config" class="nav-link">config.php — PDO</a>
+    <a href="#setup" class="nav-link">setup_db.php</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Opérations CRUD</div>
+    <a href="#create" class="nav-link">C — Create</a>
+    <a href="#read" class="nav-link">R — Read</a>
+    <a href="#delete" class="nav-link">D — Delete</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Sécurité</div>
+    <a href="#security" class="nav-link">Injections SQL &amp; XSS</a>
+    <a href="#validation" class="nav-link">Validation</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Exercices</div>
+    <a href="#ex-variantes" class="nav-link">Variantes du projet</a>
+    <a href="#ex-avance" class="nav-link">Exercices avancés</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Code complet</div>
+    <a href="#code-v1" class="nav-link">V1 — Bibliothèque</a>
+    <a href="#code-v2" class="nav-link">V2 — Contacts</a>
+    <a href="#code-v3" class="nav-link">V3 — Produits</a>
+    <a href="#code-v4" class="nav-link">V4 — Employés</a>
+    <a href="#code-v5" class="nav-link">V5 — Todo List</a>
+    <a href="#code-update" class="nav-link">Avancé — Update</a>
+    <a href="#code-search" class="nav-link">Avancé — Recherche</a>
+    <a href="#code-pagination" class="nav-link">Avancé — Pagination</a>
+    <a href="#code-tri" class="nav-link">Avancé — Tri</a>
+    <a href="#code-csv" class="nav-link">Bonus — Export CSV</a>
+    <a href="#code-stats" class="nav-link">Bonus — Statistiques</a>
+  </div>
+</nav>
+
+<main>
+
+<div class="hero">
+  <div class="tag">📚 TD PHP / MySQL — Analyse complète</div>
+  <h1>Application CRUD avec PHP &amp; PDO</h1>
+  <p>Cours complet basé sur votre TD "Gestion des Élèves". Chaque fichier est analysé, chaque concept expliqué, avec des exercices pour reproduire la même application sous toutes ses formes.</p>
+</div>
+
+<!-- INTRO -->
+<div class="section" id="intro">
+  <div class="section-tag">01 — Introduction</div>
+  <h2>Vue d'ensemble du projet</h2>
+  <p>Ce TD est une application web PHP qui permet de <strong>gérer une liste d'élèves</strong>. Elle couvre 3 des 4 opérations <strong>CRUD</strong> : Create (créer), Read (lire), Delete (supprimer).</p>
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>CRUD</strong> = Create, Read, Update, Delete. C'est la base de toute application de gestion de données. Ce TD couvre C, R et D — le Update (modifier) est l'exercice avancé n°1.</div>
+  </div>
+  <h3>Rôle de chaque fichier</h3>
+  <table>
+    <tr><th>Fichier</th><th>Rôle</th><th>Type</th></tr>
+    <tr><td><code>config.php</code></td><td>Connexion à la BDD via PDO</td><td>Configuration</td></tr>
+    <tr><td><code>setup_db.php</code></td><td>Création et vérification de la table SQL</td><td>Initialisation</td></tr>
+    <tr><td><code>index.php</code></td><td>Formulaire d'inscription d'un élève</td><td>Vue (HTML)</td></tr>
+    <tr><td><code>enregistrer.php</code></td><td>Traitement du formulaire — INSERT</td><td>Contrôleur</td></tr>
+    <tr><td><code>liste.php</code></td><td>Affichage de tous les élèves — SELECT</td><td>Vue (HTML+PHP)</td></tr>
+    <tr><td><code>supprimer.php</code></td><td>Suppression d'un élève — DELETE</td><td>Contrôleur</td></tr>
+    <tr><td><code>style.css</code></td><td>Design glassmorphism (CSS variables, animations)</td><td>Style</td></tr>
+  </table>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="section" id="architecture">
+  <div class="section-tag">02 — Architecture</div>
+  <h2>Architecture MVC simplifiée</h2>
+  <p>Le projet suit le pattern <strong>MVC</strong> (Modèle-Vue-Contrôleur) sans framework. Les pages contrôleur ne produisent jamais de HTML — elles traitent les données et redirigent.</p>
+  <div class="schema">NAVIGATEUR
+     │
+     ├─ GET  index.php ──────────────────────► Formulaire HTML
+     │
+     ├─ POST enregistrer.php ────► INSERT ──► header("Location: liste.php")
+     │
+     ├─ GET  liste.php ──────────► SELECT ──► Tableau HTML des élèves
+     │                                              │
+     └─ GET  supprimer.php?id=3 ─► DELETE ──► header("Location: liste.php")
+
+Tous les fichiers PHP font : require_once 'config.php'
+config.php crée $pdo ─────────────────────────────► MySQL (gestion_ecole)
+                                                      └─ table: eleves</div>
+  <div class="callout success">
+    <span class="icon">✅</span>
+    <div><strong>Pattern PRG</strong> (Post/Redirect/Get) : après un POST ou une action, on redirige toujours vers un GET. Cela évite la double soumission du formulaire lors d'un F5.</div>
+  </div>
+</div>
+
+<!-- SQL -->
+<div class="section" id="sql">
+  <div class="section-tag">03 — Base de données</div>
+  <h2>Modélisation SQL</h2>
+  <p>La base s'appelle <code>gestion_ecole</code> et contient une table <code>eleves</code>.</p>
+  <pre><code><span class="com">-- Créer la base (à faire une seule fois dans phpMyAdmin)</span>
+<span class="kw">CREATE DATABASE IF NOT EXISTS</span> gestion_ecole
+  CHARACTER SET utf8 COLLATE utf8_general_ci;
+
+<span class="kw">USE</span> gestion_ecole;
+
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> eleves (
+  id      <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,  <span class="com">-- identifiant automatique</span>
+  nom     <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,             <span class="com">-- chaîne max 100 chars</span>
+  prenom  <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+  age     <span class="kw">INT NOT NULL</span>,                      <span class="com">-- entier obligatoire</span>
+  classe  <span class="kw">VARCHAR</span>(<span class="num">50</span>)  <span class="kw">NOT NULL</span>
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;</code></pre>
+  <h3>Détail des types</h3>
+  <table>
+    <tr><th>Colonne</th><th>Type SQL</th><th>Contrainte</th><th>Explication</th></tr>
+    <tr><td><code>id</code></td><td>INT</td><td>AUTO_INCREMENT, PRIMARY KEY</td><td>Valeur unique générée automatiquement, jamais fournie à l'INSERT</td></tr>
+    <tr><td><code>nom</code></td><td>VARCHAR(100)</td><td>NOT NULL</td><td>Texte variable jusqu'à 100 caractères, obligatoire</td></tr>
+    <tr><td><code>prenom</code></td><td>VARCHAR(100)</td><td>NOT NULL</td><td>Idem</td></tr>
+    <tr><td><code>age</code></td><td>INT</td><td>NOT NULL</td><td>Nombre entier (pas de décimales)</td></tr>
+    <tr><td><code>classe</code></td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Ex: "IDA1", "GC2"</td></tr>
+  </table>
+  <div class="callout warn">
+    <span class="icon">⚠️</span>
+    <div><strong>AUTO_INCREMENT :</strong> n'incluez jamais <code>id</code> dans votre INSERT. MySQL le calcule seul. Si vous le fournissez, vous risquez une erreur de doublon.</div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="section" id="config">
+  <div class="section-tag">04 — Connexion PDO</div>
+  <h2>config.php — La connexion à la BDD</h2>
+  <p>Ce fichier crée l'objet <code>$pdo</code> utilisé partout ailleurs. Il est inclus via <code>require_once</code> dans chaque script.</p>
+  <pre><code><span class="kw">&lt;?php</span>
+<span class="com">// ── 1. Paramètres de connexion ─────────────────────────────</span>
+<span class="var">$host</span>     = <span class="str">'localhost'</span>;      <span class="com">// serveur MySQL (XAMPP = localhost)</span>
+<span class="var">$dbname</span>   = <span class="str">'gestion_ecole'</span>;  <span class="com">// nom de la base de données</span>
+<span class="var">$username</span> = <span class="str">'root'</span>;           <span class="com">// utilisateur MySQL (XAMPP = root)</span>
+<span class="var">$password</span> = <span class="str">''</span>;              <span class="com">// mot de passe (XAMPP = vide)</span>
+
+<span class="com">// ── 2. Connexion avec gestion d'erreur ─────────────────────</span>
+<span class="kw">try</span> {
+    <span class="var">$pdo</span> = <span class="kw">new</span> PDO(
+        <span class="str">"mysql:host=$host;dbname=$dbname;charset=utf8"</span>,
+        <span class="com">// DSN = "type:host=...;dbname=...;charset=..."</span>
+        <span class="var">$username</span>,
+        <span class="var">$password</span>
+    );
+
+    <span class="com">// ── 3. Configurer le comportement de PDO ──────────────────</span>
+    <span class="var">$pdo</span>->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    <span class="com">// → Lève une exception PHP si une requête SQL échoue</span>
+
+    <span class="var">$pdo</span>->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    <span class="com">// → fetchAll() retourne ['nom' => 'Dupont'] et non [0 => 'Dupont']</span>
+
+    <span class="var">$pdo</span>->setAttribute(PDO::ATTR_CASE, PDO::CASE_LOWER);
+    <span class="com">// → Noms de colonnes en minuscules dans les résultats</span>
+
+} <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+    die(<span class="str">"Erreur de connexion : "</span> . <span class="var">$e</span>->getMessage());
+    <span class="com">// → Arrête tout et affiche l'erreur (pratique en dev)</span>
+}
+<span class="kw">?&gt;</span></code></pre>
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>PDO</strong> (PHP Data Objects) est une couche d'abstraction : le même code fonctionne avec MySQL, PostgreSQL, SQLite… Seul le DSN change.</div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="section" id="setup">
+  <div class="section-tag">05 — Initialisation</div>
+  <h2>setup_db.php — Créer et migrer la table</h2>
+  <p>Script à exécuter une seule fois. Il gère aussi les <strong>migrations</strong> : adapter une table existante sans la détruire.</p>
+  <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="kw">try</span> {
+    <span class="com">// ── CREATE TABLE IF NOT EXISTS ────────────────────────────</span>
+    <span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS eleves (
+        id     INT AUTO_INCREMENT PRIMARY KEY,
+        nom    VARCHAR(100) NOT NULL,
+        prenom VARCHAR(100) NOT NULL,
+        age    INT NOT NULL,
+        classe VARCHAR(50)  NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+    <span class="com">// exec() = exécute sans retourner de résultat (DDL)</span>
+
+    <span class="com">// ── Vérifier les colonnes existantes ──────────────────────</span>
+    <span class="var">$stmt</span>    = <span class="var">$pdo</span>->query(<span class="str">"DESCRIBE eleves"</span>);
+    <span class="var">$columns</span> = <span class="var">$stmt</span>->fetchAll(PDO::FETCH_COLUMN);
+    <span class="com">// FETCH_COLUMN = tableau simple : ['id','nom','prenom',...]</span>
+    <span class="var">$columns</span> = array_map(<span class="str">'strtolower'</span>, <span class="var">$columns</span>);
+
+    <span class="com">// ── Migration 1 : renommer date_naissance → age ───────────</span>
+    <span class="kw">if</span> (!in_array(<span class="str">'age'</span>, <span class="var">$columns</span>)) {
+        <span class="kw">if</span> (in_array(<span class="str">'date_naissance'</span>, <span class="var">$columns</span>)) {
+            <span class="var">$pdo</span>->exec(<span class="str">"ALTER TABLE eleves CHANGE date_naissance age INT"</span>);
+        } <span class="kw">else</span> {
+            <span class="var">$pdo</span>->exec(<span class="str">"ALTER TABLE eleves ADD age INT AFTER prenom"</span>);
+        }
+    }
+
+    <span class="com">// ── Migration 2 : supprimer la colonne email si présente ──</span>
+    <span class="kw">if</span> (in_array(<span class="str">'email'</span>, <span class="var">$columns</span>)) {
+        <span class="var">$pdo</span>->exec(<span class="str">"ALTER TABLE eleves DROP COLUMN email"</span>);
+    }
+
+} <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+    die(<span class="str">"Erreur : "</span> . <span class="var">$e</span>->getMessage());
+}
+<span class="kw">?&gt;</span></code></pre>
+  <h3>exec() vs query()</h3>
+  <table>
+    <tr><th>Méthode</th><th>Quand l'utiliser</th><th>Retourne</th></tr>
+    <tr><td><code>exec()</code></td><td>CREATE, INSERT, UPDATE, DELETE (sans données à lire)</td><td>Nombre de lignes affectées</td></tr>
+    <tr><td><code>query()</code></td><td>SELECT simple (sans paramètres variables)</td><td>Objet PDOStatement</td></tr>
+    <tr><td><code>prepare() + execute()</code></td><td>Toute requête avec des données venant de l'utilisateur</td><td>Objet PDOStatement sécurisé</td></tr>
+  </table>
+</div>
+
+<!-- CREATE -->
+<div class="section" id="create">
+  <div class="section-tag">06 — Create</div>
+  <h2>C — Créer un élève</h2>
+  <p>La création est découpée en 2 fichiers : <strong>index.php</strong> (la vue / le formulaire) et <strong>enregistrer.php</strong> (le contrôleur / le traitement).</p>
+  <h3>index.php — Le formulaire HTML</h3>
+  <pre><code><span class="com">&lt;!-- action = vers quel fichier envoyer les données --&gt;</span>
+<span class="com">&lt;!-- method="POST" = données dans le corps HTTP, pas dans l'URL --&gt;</span>
+&lt;form action=<span class="str">"enregistrer.php"</span> method=<span class="str">"POST"</span>&gt;
+
+  &lt;input type=<span class="str">"text"</span>   name=<span class="str">"nom"</span>    required placeholder=<span class="str">"Ex: ATSE"</span>&gt;
+  &lt;input type=<span class="str">"text"</span>   name=<span class="str">"prenom"</span> required placeholder=<span class="str">"Ex: NELLY"</span>&gt;
+  &lt;input type=<span class="str">"number"</span> name=<span class="str">"age"</span>    required placeholder=<span class="str">"Ex: 18"</span>&gt;
+
+  &lt;select name=<span class="str">"classe"</span> required&gt;
+    &lt;option value=<span class="str">""</span> disabled selected&gt;Choisir une classe&lt;/option&gt;
+    &lt;option value=<span class="str">"IDA1"</span>&gt;IDA1&lt;/option&gt;
+    &lt;option value=<span class="str">"IDA2"</span>&gt;IDA2&lt;/option&gt;
+    &lt;option value=<span class="str">"GC1"</span>&gt;GC1&lt;/option&gt;
+    &lt;option value=<span class="str">"GC2"</span>&gt;GC2&lt;/option&gt;
+  &lt;/select&gt;
+
+  &lt;button type=<span class="str">"submit"</span>&gt;Enregistrer l'élève&lt;/button&gt;
+&lt;/form&gt;
+
+<span class="com">&lt;!-- Affichage des messages via paramètres GET (après redirection) --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">if</span> (isset(<span class="var">$_GET</span>[<span class="str">'status'</span>]) &amp;&amp; <span class="var">$_GET</span>[<span class="str">'status'</span>] == <span class="str">'success'</span>): <span class="kw">?&gt;</span>
+  &lt;div class=<span class="str">"alert alert-success"</span>&gt;Élève enregistré avec succès !&lt;/div&gt;
+<span class="kw">&lt;?php</span> <span class="kw">elseif</span> (isset(<span class="var">$_GET</span>[<span class="str">'status'</span>]) &amp;&amp; <span class="var">$_GET</span>[<span class="str">'status'</span>] == <span class="str">'error'</span>): <span class="kw">?&gt;</span>
+  &lt;div class=<span class="str">"alert alert-error"</span>&gt;&lt;?= htmlspecialchars(<span class="var">$_GET</span>[<span class="str">'msg'</span>] ?? <span class="str">''</span>) ?&gt;&lt;/div&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span></code></pre>
+
+  <h3>enregistrer.php — Le traitement (INSERT)</h3>
+  <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── 1. Sécurité : vérifier que la requête est bien un POST ──</span>
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+
+    <span class="com">// ── 2. Récupérer les données du formulaire ─────────────────</span>
+    <span class="var">$nom</span>    = <span class="var">$_POST</span>[<span class="str">'nom'</span>]    ?? <span class="str">''</span>;  <span class="com">// ?? = null coalescing operator</span>
+    <span class="var">$prenom</span> = <span class="var">$_POST</span>[<span class="str">'prenom'</span>] ?? <span class="str">''</span>;  <span class="com">// si la clé n'existe pas → ''</span>
+    <span class="var">$age</span>    = <span class="var">$_POST</span>[<span class="str">'age'</span>]    ?? <span class="str">''</span>;
+    <span class="var">$classe</span> = <span class="var">$_POST</span>[<span class="str">'classe'</span>] ?? <span class="str">''</span>;
+
+    <span class="com">// ── 3. Validation côté serveur (toujours obligatoire !) ────</span>
+    <span class="kw">if</span> (!empty(<span class="var">$nom</span>) &amp;&amp; !empty(<span class="var">$prenom</span>) &amp;&amp; !empty(<span class="var">$age</span>)) {
+
+        <span class="kw">try</span> {
+            <span class="com">// ── 4. Requête préparée avec marqueurs de position ? ───</span>
+            <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(
+                <span class="str">"INSERT INTO eleves (nom, prenom, age, classe) VALUES (?, ?, ?, ?)"</span>
+            );
+            <span class="var">$stmt</span>->execute([<span class="var">$nom</span>, <span class="var">$prenom</span>, <span class="var">$age</span>, <span class="var">$classe</span>]);
+            <span class="com">// Les ? sont remplacés dans l'ordre par les valeurs du tableau</span>
+
+            <span class="com">// ── 5. PRG : rediriger après succès ───────────────────</span>
+            header(<span class="str">"Location: liste.php?status=success"</span>);
+            exit; <span class="com">// TOUJOURS appeler exit après header()</span>
+
+        } <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+            header(<span class="str">"Location: index.php?status=error&amp;msg="</span> . urlencode(<span class="var">$e</span>->getMessage()));
+            exit;
+        }
+    } <span class="kw">else</span> {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Champs+obligatoires"</span>);
+        exit;
+    }
+} <span class="kw">else</span> {
+    header(<span class="str">"Location: index.php"</span>); exit;
+}
+<span class="kw">?&gt;</span></code></pre>
+  <div class="callout info">
+    <span class="icon">💡</span>
+    <div><strong>urlencode()</strong> encode un texte pour qu'il soit sûr dans une URL : les espaces deviennent <code>+</code>, les accents deviennent <code>%E9</code>, etc.</div>
+  </div>
+</div>
+
+<!-- READ -->
+<div class="section" id="read">
+  <div class="section-tag">07 — Read</div>
+  <h2>R — Lire tous les élèves (liste.php)</h2>
+  <p>Ce fichier combine PHP (requête SELECT) et HTML (affichage en tableau). La logique PHP est en haut, l'affichage en bas.</p>
+  <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Récupérer tous les élèves ────────────────────────────────</span>
+<span class="kw">try</span> {
+    <span class="var">$stmt</span>   = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM eleves ORDER BY id DESC"</span>);
+    <span class="com">// ORDER BY id DESC = les plus récents en premier</span>
+    <span class="var">$eleves</span> = <span class="var">$stmt</span>->fetchAll();
+    <span class="com">// fetchAll() retourne un tableau de tableaux associatifs :</span>
+    <span class="com">// [['id'=>1,'nom'=>'ATSE','prenom'=>'Nelly','age'=>18,'classe'=>'IDA1'], ...]</span>
+} <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+    die(<span class="str">"Erreur : "</span> . <span class="var">$e</span>->getMessage());
+}
+<span class="kw">?&gt;</span>
+
+<span class="com">&lt;!-- Cas 1 : liste vide --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">if</span> (empty(<span class="var">$eleves</span>)): <span class="kw">?&gt;</span>
+    &lt;p&gt;Aucun élève enregistré pour le moment.&lt;/p&gt;
+
+<span class="com">&lt;!-- Cas 2 : afficher le tableau --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">else</span>: <span class="kw">?&gt;</span>
+&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Âge&lt;/th&gt;&lt;th&gt;Classe&lt;/th&gt;&lt;th&gt;Actions&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+    <span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$eleves</span> <span class="kw">as</span> <span class="var">$eleve</span>): <span class="kw">?&gt;</span>
+    &lt;tr&gt;
+      &lt;td&gt;<span class="kw">&lt;?= htmlspecialchars($eleve['nom']) ?&gt;</span>&lt;/td&gt;
+      &lt;td&gt;<span class="kw">&lt;?= htmlspecialchars($eleve['prenom']) ?&gt;</span>&lt;/td&gt;
+      &lt;td&gt;<span class="kw">&lt;?= $eleve['age'] ?&gt;</span> ans&lt;/td&gt;
+      &lt;td&gt;<span class="kw">&lt;?= htmlspecialchars($eleve['classe']) ?&gt;</span>&lt;/td&gt;
+      &lt;td&gt;
+        &lt;a href=<span class="str">"supprimer.php?id=&lt;?= $eleve['id'] ?&gt;"</span>
+           onclick=<span class="str">"return confirm('Confirmer la suppression ?')"</span>&gt;
+          Supprimer
+        &lt;/a&gt;
+      &lt;/td&gt;
+    &lt;/tr&gt;
+    <span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+  &lt;/tbody&gt;
+&lt;/table&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span></code></pre>
+</div>
+
+<!-- DELETE -->
+<div class="section" id="delete">
+  <div class="section-tag">08 — Delete</div>
+  <h2>D — Supprimer un élève (supprimer.php)</h2>
+  <p>Le clic sur "Supprimer" envoie l'ID dans l'URL (<code>?id=3</code>). Ce script le traite et supprime la ligne.</p>
+  <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── 1. L'ID est-il présent dans l'URL ? ─────────────────────</span>
+<span class="kw">if</span> (isset(<span class="var">$_GET</span>[<span class="str">'id'</span>])) {
+
+    <span class="com">// ── 2. Cast en entier = protection basique ────────────────</span>
+    <span class="var">$id</span> = (<span class="kw">int</span>) <span class="var">$_GET</span>[<span class="str">'id'</span>];
+    <span class="com">// (int) convertit "3; DROP TABLE" → 3 (sécurité)</span>
+
+    <span class="kw">try</span> {
+        <span class="com">// ── 3. DELETE avec requête préparée ───────────────────</span>
+        <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"DELETE FROM eleves WHERE id = ?"</span>);
+        <span class="var">$stmt</span>->execute([<span class="var">$id</span>]);
+
+        header(<span class="str">"Location: liste.php?status=deleted"</span>);
+        exit;
+
+    } <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+        header(<span class="str">"Location: liste.php?status=error"</span>);
+        exit;
+    }
+} <span class="kw">else</span> {
+    header(<span class="str">"Location: liste.php"</span>); exit;
+}
+<span class="kw">?&gt;</span></code></pre>
+  <div class="callout danger">
+    <span class="icon">⚠️</span>
+    <div><strong>Amélioration importante :</strong> supprimer via un lien GET est risqué (un robot peut déclencher toutes les suppressions). En production, utiliser un formulaire POST + token CSRF.</div>
+  </div>
+</div>
+
+<!-- SECURITY -->
+<div class="section" id="security">
+  <div class="section-tag">09 — Sécurité</div>
+  <h2>Injections SQL &amp; XSS</h2>
+  <h3>1. Requêtes préparées — protection contre l'injection SQL</h3>
+  <pre><code><span class="com">// ❌ DANGEREUX — l'utilisateur peut injecter du SQL</span>
+<span class="var">$nom</span> = <span class="var">$_POST</span>[<span class="str">'nom'</span>]; <span class="com">// si $nom = "'; DROP TABLE eleves; --"</span>
+<span class="var">$pdo</span>->exec(<span class="str">"INSERT INTO eleves (nom) VALUES ('$nom')"</span>);
+<span class="com">// → La requête exécutée supprime la table !</span>
+
+<span class="com">// ✅ SÉCURISÉ — marqueurs de position</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"INSERT INTO eleves (nom) VALUES (?)"</span>);
+<span class="var">$stmt</span>->execute([<span class="var">$_POST</span>[<span class="str">'nom'</span>]]);
+<span class="com">// PDO échappe automatiquement la valeur → sécurisé</span>
+
+<span class="com">// ✅ SÉCURISÉ — marqueurs nommés (plus lisible)</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"INSERT INTO eleves (nom) VALUES (:nom)"</span>);
+<span class="var">$stmt</span>->execute([<span class="str">':nom'</span> => <span class="var">$_POST</span>[<span class="str">'nom'</span>]]);</code></pre>
+
+  <h3>2. htmlspecialchars() — protection contre le XSS</h3>
+  <pre><code><span class="com">// ❌ DANGEREUX — XSS (Cross-Site Scripting)</span>
+<span class="var">$nom</span> = <span class="str">"&lt;script&gt;alert('Hacké!')&lt;/script&gt;"</span>;
+echo <span class="var">$nom</span>; <span class="com">// Exécute le JavaScript dans le navigateur !</span>
+
+<span class="com">// ✅ SÉCURISÉ</span>
+echo htmlspecialchars(<span class="var">$nom</span>);
+<span class="com">// Affiche le texte brut : &lt;script&gt;alert('Hacké!')&lt;/script&gt;</span>
+<span class="com">// Le code JS ne s'exécute pas</span></code></pre>
+  <table>
+    <tr><th>Caractère dangereux</th><th>Entité HTML sûre</th></tr>
+    <tr><td>&lt; (inférieur)</td><td>&amp;lt;</td></tr>
+    <tr><td>&gt; (supérieur)</td><td>&amp;gt;</td></tr>
+    <tr><td>" (guillemet double)</td><td>&amp;quot;</td></tr>
+    <tr><td>' (apostrophe)</td><td>&amp;#039;</td></tr>
+    <tr><td>&amp; (esperluette)</td><td>&amp;amp;</td></tr>
+  </table>
+</div>
+
+<!-- VALIDATION -->
+<div class="section" id="validation">
+  <div class="section-tag">10 — Validation</div>
+  <h2>Validation renforcée des données</h2>
+  <pre><code><span class="kw">&lt;?php</span>
+<span class="var">$erreurs</span> = [];
+
+<span class="com">// Nom : obligatoire, lettres uniquement, max 100 chars</span>
+<span class="var">$nom</span> = trim(<span class="var">$_POST</span>[<span class="str">'nom'</span>] ?? <span class="str">''</span>);
+<span class="kw">if</span>      (empty(<span class="var">$nom</span>))                                <span class="var">$erreurs</span>[] = <span class="str">"Nom obligatoire."</span>;
+<span class="kw">elseif</span> (!preg_match(<span class="str">'/^[a-zA-ZÀ-ÿ\s\-]+$/'</span>, <span class="var">$nom</span>))  <span class="var">$erreurs</span>[] = <span class="str">"Nom : lettres uniquement."</span>;
+<span class="kw">elseif</span>  (strlen(<span class="var">$nom</span>) > <span class="num">100</span>)                         <span class="var">$erreurs</span>[] = <span class="str">"Nom trop long (max 100)."</span>;
+
+<span class="com">// Âge : entier entre 5 et 99</span>
+<span class="var">$age</span> = (<span class="kw">int</span>) (<span class="var">$_POST</span>[<span class="str">'age'</span>] ?? <span class="num">0</span>);
+<span class="kw">if</span> (<span class="var">$age</span> &lt; <span class="num">5</span> || <span class="var">$age</span> > <span class="num">99</span>) <span class="var">$erreurs</span>[] = <span class="str">"Âge entre 5 et 99 ans."</span>;
+
+<span class="com">// Classe : whitelist (liste blanche)</span>
+<span class="var">$classes_ok</span> = [<span class="str">'IDA1'</span>, <span class="str">'IDA2'</span>, <span class="str">'GC1'</span>, <span class="str">'GC2'</span>];
+<span class="var">$classe</span>     = <span class="var">$_POST</span>[<span class="str">'classe'</span>] ?? <span class="str">''</span>;
+<span class="kw">if</span> (!in_array(<span class="var">$classe</span>, <span class="var">$classes_ok</span>)) <span class="var">$erreurs</span>[] = <span class="str">"Classe invalide."</span>;
+
+<span class="com">// Si pas d'erreurs → INSERT avec marqueurs nommés</span>
+<span class="kw">if</span> (empty(<span class="var">$erreurs</span>)) {
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(
+        <span class="str">"INSERT INTO eleves (nom, prenom, age, classe) VALUES (:nom, :prenom, :age, :classe)"</span>
+    );
+    <span class="var">$stmt</span>->execute([
+        <span class="str">':nom'</span>    => <span class="var">$nom</span>,
+        <span class="str">':prenom'</span> => <span class="var">$prenom</span>,
+        <span class="str">':age'</span>    => <span class="var">$age</span>,
+        <span class="str">':classe'</span> => <span class="var">$classe</span>,
+    ]);
+    header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+}
+<span class="kw">?&gt;</span></code></pre>
+</div>
+
+<!-- VARIANTES -->
+<div class="section" id="ex-variantes">
+  <div class="section-tag">11 — Exercices pratiques</div>
+  <h2>Variantes du même projet</h2>
+  <p>Reproduisez l'application complète en changeant uniquement le contexte. La structure des fichiers reste <strong>identique</strong>. Cliquez sur "Voir le code" pour afficher tous les fichiers.</p>
+  <div class="exercises">
+
+    <!-- ════════════════════════════════ VARIANTE 1 ══ -->
+    <div class="exercise-card" id="code-v1">
+      <div class="ex-header"><span class="ex-badge easy">Facile</span><h4>Variante 1 — Bibliothèque</h4></div>
+      <ul>
+        <li>Table : <code>livres</code> — colonnes : <code>titre</code>, <code>auteur</code>, <code>annee</code> (INT), <code>genre</code></li>
+        <li>Genres : Roman, Science-Fiction, Policier, Histoire, Informatique</li>
+        <li>Validation : <code>annee</code> entre 1500 et 2030</li>
+      </ul>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">config.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+<span class="var">$host</span> = <span class="str">'localhost'</span>; <span class="var">$dbname</span> = <span class="str">'gestion_bibliotheque'</span>;
+<span class="var">$username</span> = <span class="str">'root'</span>; <span class="var">$password</span> = <span class="str">''</span>;
+<span class="kw">try</span> {
+    <span class="var">$pdo</span> = <span class="kw">new</span> PDO(<span class="str">"mysql:host=<span class="var">$host</span>;dbname=<span class="var">$dbname</span>;charset=utf8"</span>, <span class="var">$username</span>, <span class="var">$password</span>);
+    <span class="var">$pdo</span>->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    <span class="var">$pdo</span>->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} <span class="kw">catch</span> (PDOException <span class="var">$e</span>) { die(<span class="str">"Erreur : "</span> . <span class="var">$e</span>->getMessage()); }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">setup_db.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS livres (
+    id     INT AUTO_INCREMENT PRIMARY KEY,
+    titre  VARCHAR(200) NOT NULL,
+    auteur VARCHAR(150) NOT NULL,
+    annee  INT NOT NULL,
+    genre  VARCHAR(50)  NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+echo <span class="str">"Table 'livres' prête ! &lt;a href='index.php'&gt;Retour&lt;/a&gt;"</span>;
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">index.php</div>
+        <pre><code><span class="com">&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;&lt;title&gt;Bibliothèque&lt;/title&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class="container"&gt;</span>
+  &lt;h1&gt;Gestion de la Bibliothèque&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;a href="index.php" class="active"&gt;Ajouter un livre&lt;/a&gt;
+    &lt;a href="liste.php"&gt;Liste des livres&lt;/a&gt;
+  &lt;/nav&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">if</span> (isset(<span class="var">$_GET</span>[<span class="str">'status'</span>])): <span class="kw">?&gt;</span>
+    &lt;div class="alert alert-&lt;?= $_GET['status'] == 'success' ? 'success' : 'error' ?&gt;"&gt;
+      &lt;?= $_GET['status'] == 'success' ? 'Livre ajouté !' : htmlspecialchars($_GET['msg'] ?? 'Erreur') ?&gt;
+    &lt;/div&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span>
+  &lt;form action="enregistrer.php" method="POST"&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Titre&lt;/label&gt;
+      &lt;input type="text" name="titre" required placeholder="Ex: Le Petit Prince"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Auteur&lt;/label&gt;
+      &lt;input type="text" name="auteur" required placeholder="Ex: Antoine de Saint-Exupéry"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Année de publication&lt;/label&gt;
+      &lt;input type="number" name="annee" required min="1500" max="2030" placeholder="Ex: 1943"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Genre&lt;/label&gt;
+      &lt;select name="genre" required&gt;
+        &lt;option value="" disabled selected&gt;Choisir un genre&lt;/option&gt;
+        &lt;option value="Roman"&gt;Roman&lt;/option&gt;
+        &lt;option value="Science-Fiction"&gt;Science-Fiction&lt;/option&gt;
+        &lt;option value="Policier"&gt;Policier&lt;/option&gt;
+        &lt;option value="Histoire"&gt;Histoire&lt;/option&gt;
+        &lt;option value="Informatique"&gt;Informatique&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/div&gt;
+    &lt;button type="submit"&gt;Ajouter le livre&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+        <div class="file-tab">enregistrer.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$titre</span>  = trim(<span class="var">$_POST</span>[<span class="str">'titre'</span>]  ?? <span class="str">''</span>);
+    <span class="var">$auteur</span> = trim(<span class="var">$_POST</span>[<span class="str">'auteur'</span>] ?? <span class="str">''</span>);
+    <span class="var">$annee</span>  = (<span class="kw">int</span>) (<span class="var">$_POST</span>[<span class="str">'annee'</span>]  ?? <span class="num">0</span>);
+    <span class="var">$genre</span>  = <span class="var">$_POST</span>[<span class="str">'genre'</span>]  ?? <span class="str">''</span>;
+    <span class="var">$genres_ok</span> = [<span class="str">'Roman'</span>, <span class="str">'Science-Fiction'</span>, <span class="str">'Policier'</span>, <span class="str">'Histoire'</span>, <span class="str">'Informatique'</span>];
+
+    <span class="kw">if</span> (empty(<span class="var">$titre</span>) || empty(<span class="var">$auteur</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Champs+obligatoires"</span>); exit;
+    }
+    <span class="kw">if</span> (<span class="var">$annee</span> &lt; <span class="num">1500</span> || <span class="var">$annee</span> > <span class="num">2030</span>) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Annee+invalide+%281500-2030%29"</span>); exit;
+    }
+    <span class="kw">if</span> (!in_array(<span class="var">$genre</span>, <span class="var">$genres_ok</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Genre+invalide"</span>); exit;
+    }
+    <span class="kw">try</span> {
+        <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"INSERT INTO livres (titre, auteur, annee, genre) VALUES (?, ?, ?, ?)"</span>);
+        <span class="var">$stmt</span>->execute([<span class="var">$titre</span>, <span class="var">$auteur</span>, <span class="var">$annee</span>, <span class="var">$genre</span>]);
+        header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+    } <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg="</span> . urlencode(<span class="var">$e</span>->getMessage())); exit;
+    }
+} <span class="kw">else</span> { header(<span class="str">"Location: index.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">liste.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$livres</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM livres ORDER BY id DESC"</span>)->fetchAll();
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;&lt;title&gt;Liste des livres&lt;/title&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class="container"&gt;</span>
+  &lt;h1&gt;Liste des Livres&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;a href="index.php"&gt;Ajouter un livre&lt;/a&gt;
+    &lt;a href="liste.php" class="active"&gt;Liste des livres&lt;/a&gt;
+  &lt;/nav&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">if</span> (isset(<span class="var">$_GET</span>[<span class="str">'status'</span>]) &amp;&amp; <span class="var">$_GET</span>[<span class="str">'status'</span>] == <span class="str">'deleted'</span>): <span class="kw">?&gt;</span>
+    &lt;div class="alert alert-success"&gt;Livre supprimé.&lt;/div&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span>
+  <span class="kw">&lt;?php</span> <span class="kw">if</span> (empty(<span class="var">$livres</span>)): <span class="kw">?&gt;</span>
+    &lt;p&gt;Aucun livre enregistré.&lt;/p&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">else</span>: <span class="kw">?&gt;</span>
+  &lt;table&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Titre&lt;/th&gt;&lt;th&gt;Auteur&lt;/th&gt;&lt;th&gt;Année&lt;/th&gt;&lt;th&gt;Genre&lt;/th&gt;&lt;th&gt;Actions&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+    <span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$livres</span> <span class="kw">as</span> <span class="var">$l</span>): <span class="kw">?&gt;</span>
+      &lt;tr&gt;
+        &lt;td&gt;&lt;?= htmlspecialchars($l['titre']) ?&gt;&lt;/td&gt;
+        &lt;td&gt;&lt;?= htmlspecialchars($l['auteur']) ?&gt;&lt;/td&gt;
+        &lt;td&gt;&lt;?= $l['annee'] ?&gt;&lt;/td&gt;
+        &lt;td&gt;&lt;?= htmlspecialchars($l['genre']) ?&gt;&lt;/td&gt;
+        &lt;td&gt;&lt;a href="supprimer.php?id=&lt;?= $l['id'] ?&gt;" class="btn-delete"
+               onclick="return confirm('Supprimer ce livre ?')"&gt;Supprimer&lt;/a&gt;&lt;/td&gt;
+      &lt;/tr&gt;
+    <span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span>
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+        <div class="file-tab">supprimer.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (isset(<span class="var">$_GET</span>[<span class="str">'id'</span>])) {
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"DELETE FROM livres WHERE id = ?"</span>);
+    <span class="var">$stmt</span>->execute([(<span class="kw">int</span>) <span class="var">$_GET</span>[<span class="str">'id'</span>]]);
+    header(<span class="str">"Location: liste.php?status=deleted"</span>); exit;
+}
+header(<span class="str">"Location: liste.php"</span>); exit;
+<span class="kw">?&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ VARIANTE 2 ══ -->
+    <div class="exercise-card" id="code-v2">
+      <div class="ex-header"><span class="ex-badge easy">Facile</span><h4>Variante 2 — Carnet de contacts</h4></div>
+      <ul>
+        <li>Table : <code>contacts</code> — colonnes : <code>nom</code>, <code>prenom</code>, <code>telephone</code> VARCHAR(20), <code>email</code> VARCHAR(150), <code>ville</code></li>
+        <li>Validation email : <code>filter_var()</code> | Téléphone : regex</li>
+      </ul>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">setup_db.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS contacts (
+    id        INT AUTO_INCREMENT PRIMARY KEY,
+    nom       VARCHAR(100) NOT NULL,
+    prenom    VARCHAR(100) NOT NULL,
+    telephone VARCHAR(20)  NOT NULL,
+    email     VARCHAR(150) NOT NULL,
+    ville     VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+echo <span class="str">"Table 'contacts' prête ! &lt;a href='index.php'&gt;Retour&lt;/a&gt;"</span>;
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">index.php — formulaire</div>
+        <pre><code><span class="com">&lt;!-- Formulaire (partie PHP + HTML) --&gt;</span>
+&lt;form action="enregistrer.php" method="POST"&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Nom&lt;/label&gt;
+    &lt;input type="text" name="nom" required placeholder="Ex: KOUASSI"&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Prénom&lt;/label&gt;
+    &lt;input type="text" name="prenom" required placeholder="Ex: Jean"&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Téléphone&lt;/label&gt;
+    &lt;input type="tel" name="telephone" required placeholder="Ex: 07 01 02 03 04"&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Email&lt;/label&gt;
+    &lt;input type="email" name="email" required placeholder="Ex: jean@email.com"&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Ville&lt;/label&gt;
+    &lt;input type="text" name="ville" required placeholder="Ex: Abidjan"&gt;
+  &lt;/div&gt;
+  &lt;button type="submit"&gt;Enregistrer le contact&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        <div class="file-tab">enregistrer.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$nom</span>       = trim(<span class="var">$_POST</span>[<span class="str">'nom'</span>]       ?? <span class="str">''</span>);
+    <span class="var">$prenom</span>    = trim(<span class="var">$_POST</span>[<span class="str">'prenom'</span>]    ?? <span class="str">''</span>);
+    <span class="var">$telephone</span> = trim(<span class="var">$_POST</span>[<span class="str">'telephone'</span>] ?? <span class="str">''</span>);
+    <span class="var">$email</span>     = trim(<span class="var">$_POST</span>[<span class="str">'email'</span>]     ?? <span class="str">''</span>);
+    <span class="var">$ville</span>     = trim(<span class="var">$_POST</span>[<span class="str">'ville'</span>]     ?? <span class="str">''</span>);
+
+    <span class="com">// Validation email avec filter_var</span>
+    <span class="kw">if</span> (!filter_var(<span class="var">$email</span>, FILTER_VALIDATE_EMAIL)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Email+invalide"</span>); exit;
+    }
+    <span class="com">// Validation téléphone : chiffres, espaces, +, -, entre 8 et 15 chars</span>
+    <span class="kw">if</span> (!preg_match(<span class="str">'/^[0-9\s\+\-]{8,15}$/'</span>, <span class="var">$telephone</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Telephone+invalide"</span>); exit;
+    }
+    <span class="kw">if</span> (empty(<span class="var">$nom</span>) || empty(<span class="var">$prenom</span>) || empty(<span class="var">$ville</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Champs+obligatoires"</span>); exit;
+    }
+    <span class="kw">try</span> {
+        <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(
+            <span class="str">"INSERT INTO contacts (nom, prenom, telephone, email, ville) VALUES (?, ?, ?, ?, ?)"</span>
+        );
+        <span class="var">$stmt</span>->execute([<span class="var">$nom</span>, <span class="var">$prenom</span>, <span class="var">$telephone</span>, <span class="var">$email</span>, <span class="var">$ville</span>]);
+        header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+    } <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg="</span> . urlencode(<span class="var">$e</span>->getMessage())); exit;
+    }
+} <span class="kw">else</span> { header(<span class="str">"Location: index.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">liste.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$contacts</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM contacts ORDER BY nom ASC"</span>)->fetchAll();
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!-- ... head, nav ... --&gt;</span>
+&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;Nom&lt;/th&gt;&lt;th&gt;Prénom&lt;/th&gt;&lt;th&gt;Téléphone&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Ville&lt;/th&gt;&lt;th&gt;Actions&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$contacts</span> <span class="kw">as</span> <span class="var">$c</span>): <span class="kw">?&gt;</span>
+    &lt;tr&gt;
+      &lt;td&gt;&lt;?= htmlspecialchars($c['nom']) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= htmlspecialchars($c['prenom']) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= htmlspecialchars($c['telephone']) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= htmlspecialchars($c['email']) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= htmlspecialchars($c['ville']) ?&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;a href="supprimer.php?id=&lt;?= $c['id'] ?&gt;" class="btn-delete"
+             onclick="return confirm('Supprimer ?')"&gt;Supprimer&lt;/a&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ VARIANTE 3 ══ -->
+    <div class="exercise-card" id="code-v3">
+      <div class="ex-header"><span class="ex-badge easy">Facile</span><h4>Variante 3 — Catalogue produits</h4></div>
+      <ul>
+        <li>Table : <code>produits</code> — colonnes : <code>nom</code>, <code>description</code> TEXT, <code>prix</code> DECIMAL(10,2), <code>stock</code> INT, <code>categorie</code></li>
+        <li>Afficher le prix formaté en FCFA</li>
+      </ul>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">setup_db.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS produits (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    nom         VARCHAR(200) NOT NULL,
+    description TEXT,
+    prix        DECIMAL(10,2) NOT NULL,
+    stock       INT NOT NULL DEFAULT 0,
+    categorie   VARCHAR(50)  NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+echo <span class="str">"Table 'produits' prête !"</span>;
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">enregistrer.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$nom</span>         = trim(<span class="var">$_POST</span>[<span class="str">'nom'</span>]         ?? <span class="str">''</span>);
+    <span class="var">$description</span> = trim(<span class="var">$_POST</span>[<span class="str">'description'</span>] ?? <span class="str">''</span>);
+    <span class="var">$prix</span>        = (float) (<span class="var">$_POST</span>[<span class="str">'prix'</span>]       ?? <span class="num">0</span>);
+    <span class="var">$stock</span>       = (<span class="kw">int</span>)   (<span class="var">$_POST</span>[<span class="str">'stock'</span>]      ?? <span class="num">0</span>);
+    <span class="var">$categorie</span>   = <span class="var">$_POST</span>[<span class="str">'categorie'</span>] ?? <span class="str">''</span>;
+    <span class="var">$cats_ok</span>     = [<span class="str">'Électronique'</span>, <span class="str">'Vêtements'</span>, <span class="str">'Alimentation'</span>, <span class="str">'Maison'</span>, <span class="str">'Sport'</span>];
+
+    <span class="kw">if</span> (empty(<span class="var">$nom</span>) || <span class="var">$prix</span> &lt;= <span class="num">0</span> || !in_array(<span class="var">$categorie</span>, <span class="var">$cats_ok</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Données+invalides"</span>); exit;
+    }
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(
+        <span class="str">"INSERT INTO produits (nom, description, prix, stock, categorie) VALUES (?, ?, ?, ?, ?)"</span>
+    );
+    <span class="var">$stmt</span>->execute([<span class="var">$nom</span>, <span class="var">$description</span>, <span class="var">$prix</span>, <span class="var">$stock</span>, <span class="var">$categorie</span>]);
+    header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+} <span class="kw">else</span> { header(<span class="str">"Location: index.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">liste.php — affichage prix FCFA</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$produits</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM produits ORDER BY id DESC"</span>)->fetchAll();
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!-- ... --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$produits</span> <span class="kw">as</span> <span class="var">$p</span>): <span class="kw">?&gt;</span>
+&lt;tr&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($p['nom']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($p['description']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= number_format($p['prix'], 2, ',', ' ') ?&gt; FCFA&lt;/td&gt;
+  <span class="com">&lt;!-- number_format(1500.5, 2, ',', ' ') → "1 500,50" --&gt;</span>
+  &lt;td&gt;&lt;?= $p['stock'] ?&gt; unités&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($p['categorie']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;a href="supprimer.php?id=&lt;?= $p['id'] ?&gt;" class="btn-delete"
+         onclick="return confirm('Supprimer ?')"&gt;Supprimer&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ VARIANTE 4 ══ -->
+    <div class="exercise-card" id="code-v4">
+      <div class="ex-header"><span class="ex-badge med">Intermédiaire</span><h4>Variante 4 — Registre des employés</h4></div>
+      <ul>
+        <li>Table : <code>employes</code> — colonnes : <code>matricule</code> UNIQUE, <code>nom</code>, <code>prenom</code>, <code>poste</code>, <code>departement</code>, <code>salaire</code> DECIMAL, <code>date_embauche</code> DATE</li>
+        <li>Vérifier l'unicité du matricule | Afficher la masse salariale totale</li>
+      </ul>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">setup_db.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS employes (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    matricule     VARCHAR(20)   NOT NULL UNIQUE,
+    nom           VARCHAR(100)  NOT NULL,
+    prenom        VARCHAR(100)  NOT NULL,
+    poste         VARCHAR(100)  NOT NULL,
+    departement   VARCHAR(100)  NOT NULL,
+    salaire       DECIMAL(12,2) NOT NULL,
+    date_embauche DATE          NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+echo <span class="str">"Table 'employes' prête !"</span>;
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">enregistrer.php — vérification matricule UNIQUE</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$matricule</span>     = strtoupper(trim(<span class="var">$_POST</span>[<span class="str">'matricule'</span>]     ?? <span class="str">''</span>));
+    <span class="var">$nom</span>           = trim(<span class="var">$_POST</span>[<span class="str">'nom'</span>]           ?? <span class="str">''</span>);
+    <span class="var">$prenom</span>        = trim(<span class="var">$_POST</span>[<span class="str">'prenom'</span>]        ?? <span class="str">''</span>);
+    <span class="var">$poste</span>         = trim(<span class="var">$_POST</span>[<span class="str">'poste'</span>]         ?? <span class="str">''</span>);
+    <span class="var">$departement</span>   = trim(<span class="var">$_POST</span>[<span class="str">'departement'</span>]   ?? <span class="str">''</span>);
+    <span class="var">$salaire</span>       = (float) (<span class="var">$_POST</span>[<span class="str">'salaire'</span>]       ?? <span class="num">0</span>);
+    <span class="var">$date_embauche</span> = <span class="var">$_POST</span>[<span class="str">'date_embauche'</span>] ?? <span class="str">''</span>;
+
+    <span class="com">// ── Vérifier l'unicité du matricule ─────────────────────</span>
+    <span class="var">$check</span> = <span class="var">$pdo</span>->prepare(<span class="str">"SELECT COUNT(*) FROM employes WHERE matricule = ?"</span>);
+    <span class="var">$check</span>->execute([<span class="var">$matricule</span>]);
+    <span class="kw">if</span> (<span class="var">$check</span>->fetchColumn() > <span class="num">0</span>) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Matricule+deja+existant"</span>); exit;
+    }
+
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"INSERT INTO employes
+        (matricule, nom, prenom, poste, departement, salaire, date_embauche)
+        VALUES (?, ?, ?, ?, ?, ?, ?)"</span>);
+    <span class="var">$stmt</span>->execute([<span class="var">$matricule</span>, <span class="var">$nom</span>, <span class="var">$prenom</span>, <span class="var">$poste</span>, <span class="var">$departement</span>, <span class="var">$salaire</span>, <span class="var">$date_embauche</span>]);
+    header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+} <span class="kw">else</span> { header(<span class="str">"Location: index.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">liste.php — masse salariale totale</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$employes</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM employes ORDER BY nom ASC"</span>)->fetchAll();
+
+<span class="com">// ── Calcul de la masse salariale ────────────────────────────</span>
+<span class="var">$masse</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT SUM(salaire) AS total FROM employes"</span>)->fetchColumn();
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!-- tableau identique aux autres variantes ... --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$employes</span> <span class="kw">as</span> <span class="var">$e</span>): <span class="kw">?&gt;</span>
+&lt;tr&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($e['matricule']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($e['nom']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($e['prenom']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($e['poste']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($e['departement']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= number_format($e['salaire'], 0, ',', ' ') ?&gt; FCFA&lt;/td&gt;
+  &lt;td&gt;&lt;?= $e['date_embauche'] ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;a href="supprimer.php?id=&lt;?= $e['id'] ?&gt;" class="btn-delete"
+         onclick="return confirm('Supprimer ?')"&gt;Supprimer&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+
+<span class="com">&lt;!-- Masse salariale totale en bas du tableau --&gt;</span>
+&lt;p style="text-align:right; margin-top:1rem; font-weight:600;"&gt;
+  Masse salariale totale :
+  &lt;strong&gt;&lt;?= number_format($masse ?? 0, 0, ',', ' ') ?&gt; FCFA&lt;/strong&gt;
+&lt;/p&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ VARIANTE 5 ══ -->
+    <div class="exercise-card" id="code-v5">
+      <div class="ex-header"><span class="ex-badge med">Intermédiaire</span><h4>Variante 5 — Todo List</h4></div>
+      <ul>
+        <li>Table : <code>taches</code> — ENUM statut/priorité, DATE limite</li>
+        <li>Filtrage par statut | Couleur si tâche en retard</li>
+      </ul>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">setup_db.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="var">$pdo</span>->exec(<span class="str">"CREATE TABLE IF NOT EXISTS taches (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    titre       VARCHAR(200)  NOT NULL,
+    description TEXT,
+    statut      ENUM('à faire','en cours','terminé') NOT NULL DEFAULT 'à faire',
+    priorite    ENUM('basse','normale','haute')      NOT NULL DEFAULT 'normale',
+    date_limite DATE          NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8"</span>);
+echo <span class="str">"Table 'taches' prête !"</span>;
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">enregistrer.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$titre</span>       = trim(<span class="var">$_POST</span>[<span class="str">'titre'</span>]       ?? <span class="str">''</span>);
+    <span class="var">$description</span> = trim(<span class="var">$_POST</span>[<span class="str">'description'</span>] ?? <span class="str">''</span>);
+    <span class="var">$statut</span>      = <span class="var">$_POST</span>[<span class="str">'statut'</span>]      ?? <span class="str">''</span>;
+    <span class="var">$priorite</span>    = <span class="var">$_POST</span>[<span class="str">'priorite'</span>]    ?? <span class="str">''</span>;
+    <span class="var">$date_limite</span> = <span class="var">$_POST</span>[<span class="str">'date_limite'</span>] ?? <span class="str">''</span>;
+
+    <span class="var">$statuts_ok</span>   = [<span class="str">'à faire'</span>, <span class="str">'en cours'</span>, <span class="str">'terminé'</span>];
+    <span class="var">$priorites_ok</span> = [<span class="str">'basse'</span>, <span class="str">'normale'</span>, <span class="str">'haute'</span>];
+
+    <span class="kw">if</span> (empty(<span class="var">$titre</span>) || !in_array(<span class="var">$statut</span>, <span class="var">$statuts_ok</span>) || !in_array(<span class="var">$priorite</span>, <span class="var">$priorites_ok</span>)) {
+        header(<span class="str">"Location: index.php?status=error&amp;msg=Données+invalides"</span>); exit;
+    }
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"INSERT INTO taches
+        (titre, description, statut, priorite, date_limite) VALUES (?, ?, ?, ?, ?)"</span>);
+    <span class="var">$stmt</span>->execute([<span class="var">$titre</span>, <span class="var">$description</span>, <span class="var">$statut</span>, <span class="var">$priorite</span>, <span class="var">$date_limite</span>]);
+    header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+} <span class="kw">else</span> { header(<span class="str">"Location: index.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+        <div class="file-tab">liste.php — filtrage &amp; coloration retard</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Filtrage par statut via URL ?statut=en+cours ─────────────</span>
+<span class="var">$filtre</span>     = <span class="var">$_GET</span>[<span class="str">'statut'</span>] ?? <span class="str">''</span>;
+<span class="var">$statuts_ok</span> = [<span class="str">'à faire'</span>, <span class="str">'en cours'</span>, <span class="str">'terminé'</span>];
+
+<span class="kw">if</span> (!empty(<span class="var">$filtre</span>) &amp;&amp; in_array(<span class="var">$filtre</span>, <span class="var">$statuts_ok</span>)) {
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"SELECT * FROM taches WHERE statut = ? ORDER BY date_limite ASC"</span>);
+    <span class="var">$stmt</span>->execute([<span class="var">$filtre</span>]);
+} <span class="kw">else</span> {
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM taches ORDER BY date_limite ASC"</span>);
+}
+<span class="var">$taches</span>     = <span class="var">$stmt</span>->fetchAll();
+<span class="var">$aujourdhui</span> = date(<span class="str">'Y-m-d'</span>); <span class="com">// Ex: "2026-06-02"</span>
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!-- Boutons de filtrage --&gt;</span>
+&lt;div style="display:flex;gap:.5rem;margin-bottom:1rem;"&gt;
+  &lt;a href="liste.php"&gt;Toutes&lt;/a&gt;
+  &lt;a href="liste.php?statut=à+faire"&gt;À faire&lt;/a&gt;
+  &lt;a href="liste.php?statut=en+cours"&gt;En cours&lt;/a&gt;
+  &lt;a href="liste.php?statut=terminé"&gt;Terminées&lt;/a&gt;
+&lt;/div&gt;
+<span class="com">&lt;!-- Tableau des tâches --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$taches</span> <span class="kw">as</span> <span class="var">$t</span>):
+    <span class="com">// Tâche en retard si date dépassée ET statut != terminé</span>
+    <span class="var">$retard</span> = (<span class="var">$t</span>[<span class="str">'date_limite'</span>] &lt; <span class="var">$aujourdhui</span> &amp;&amp; <span class="var">$t</span>[<span class="str">'statut'</span>] !== <span class="str">'terminé'</span>);
+<span class="kw">?&gt;</span>
+&lt;tr style="&lt;?= $retard ? 'background:rgba(248,113,113,.1);' : '' ?&gt;"&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($t['titre']) ?&gt;
+    &lt;?= $retard ? '&lt;span style="color:#f87171"&gt; ⚠ retard&lt;/span&gt;' : '' ?&gt;
+  &lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($t['statut']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= htmlspecialchars($t['priorite']) ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;?= $t['date_limite'] ?&gt;&lt;/td&gt;
+  &lt;td&gt;&lt;a href="supprimer.php?id=&lt;?= $t['id'] ?&gt;" class="btn-delete"
+         onclick="return confirm('Supprimer ?')"&gt;Supprimer&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span></code></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AVANCÉ -->
+<div class="section" id="ex-avance">
+  <div class="section-tag">12 — Pour aller plus loin</div>
+  <h2>Exercices avancés — Étendre le TD original</h2>
+  <p>Ces exercices s'appliquent directement sur le projet "Gestion des Élèves". Chaque code est prêt à intégrer.</p>
+  <div class="exercises">
+
+    <!-- ════════════════════ UPDATE ══ -->
+    <div class="exercise-card" id="code-update">
+      <div class="ex-header"><span class="ex-badge med">Intermédiaire</span><h4>Update — Modifier un élève</h4></div>
+      <p>Complète le CRUD en ajoutant le U manquant. Nécessite 2 nouveaux fichiers.</p>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — ajouter le lien Modifier</div>
+        <pre><code><span class="com">&lt;!-- Dans la colonne Actions du tableau --&gt;</span>
+&lt;td&gt;
+  &lt;a href="modifier.php?id=&lt;?= $eleve['id'] ?&gt;"&gt;Modifier&lt;/a&gt;
+  &lt;a href="supprimer.php?id=&lt;?= $eleve['id'] ?&gt;" class="btn-delete"
+     onclick="return confirm('Supprimer ?')"&gt;Supprimer&lt;/a&gt;
+&lt;/td&gt;</code></pre>
+        <div class="file-tab">modifier.php — formulaire pré-rempli</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Récupérer l'élève à modifier ─────────────────────────────</span>
+<span class="var">$id</span> = (<span class="kw">int</span>) (<span class="var">$_GET</span>[<span class="str">'id'</span>] ?? <span class="num">0</span>);
+<span class="kw">if</span> (<span class="var">$id</span> === <span class="num">0</span>) { header(<span class="str">"Location: liste.php"</span>); exit; }
+
+<span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"SELECT * FROM eleves WHERE id = ?"</span>);
+<span class="var">$stmt</span>->execute([<span class="var">$id</span>]);
+<span class="var">$eleve</span> = <span class="var">$stmt</span>->fetch();
+
+<span class="kw">if</span> (!<span class="var">$eleve</span>) {
+    header(<span class="str">"Location: liste.php?status=error"</span>); exit;
+}
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;&lt;title&gt;Modifier un élève&lt;/title&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class="container"&gt;</span>
+  &lt;h1&gt;Modifier un Élève&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;a href="index.php"&gt;Inscription&lt;/a&gt;
+    &lt;a href="liste.php" class="active"&gt;Liste des élèves&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;form action="modifier_traitement.php" method="POST"&gt;
+    <span class="com">&lt;!-- ID caché pour savoir quel élève mettre à jour --&gt;</span>
+    &lt;input type="hidden" name="id" value="&lt;?= $eleve['id'] ?&gt;"&gt;
+
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Nom&lt;/label&gt;
+      &lt;!-- value= pré-remplit avec la valeur actuelle --&gt;
+      &lt;input type="text" name="nom" required value="&lt;?= htmlspecialchars($eleve['nom']) ?&gt;"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Prénom&lt;/label&gt;
+      &lt;input type="text" name="prenom" required value="&lt;?= htmlspecialchars($eleve['prenom']) ?&gt;"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Âge&lt;/label&gt;
+      &lt;input type="number" name="age" required value="&lt;?= $eleve['age'] ?&gt;"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-group"&gt;
+      &lt;label&gt;Classe&lt;/label&gt;
+      &lt;select name="classe" required&gt;
+        &lt;?php foreach (['IDA1','IDA2','GC1','GC2'] as $c): ?&gt;
+          &lt;option value="&lt;?= $c ?&gt;" &lt;?= $eleve['classe'] == $c ? 'selected' : '' ?&gt;&gt;
+            &lt;?= $c ?&gt;
+          &lt;/option&gt;
+        &lt;?php endforeach; ?&gt;
+      &lt;/select&gt;
+    &lt;/div&gt;
+    &lt;button type="submit"&gt;Enregistrer les modifications&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+        <div class="file-tab">modifier_traitement.php — UPDATE</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+    <span class="var">$id</span>     = (<span class="kw">int</span>)   (<span class="var">$_POST</span>[<span class="str">'id'</span>]     ?? <span class="num">0</span>);
+    <span class="var">$nom</span>    = trim(<span class="var">$_POST</span>[<span class="str">'nom'</span>]    ?? <span class="str">''</span>);
+    <span class="var">$prenom</span> = trim(<span class="var">$_POST</span>[<span class="str">'prenom'</span>] ?? <span class="str">''</span>);
+    <span class="var">$age</span>    = (<span class="kw">int</span>)   (<span class="var">$_POST</span>[<span class="str">'age'</span>]    ?? <span class="num">0</span>);
+    <span class="var">$classe</span> = <span class="var">$_POST</span>[<span class="str">'classe'</span>] ?? <span class="str">''</span>;
+
+    <span class="kw">if</span> (<span class="var">$id</span> === <span class="num">0</span> || empty(<span class="var">$nom</span>) || empty(<span class="var">$prenom</span>)) {
+        header(<span class="str">"Location: liste.php?status=error"</span>); exit;
+    }
+    <span class="kw">try</span> {
+        <span class="com">// ── Requête UPDATE avec WHERE id = ? ────────────────</span>
+        <span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(
+            <span class="str">"UPDATE eleves SET nom = ?, prenom = ?, age = ?, classe = ? WHERE id = ?"</span>
+        );
+        <span class="com">// L'id est en dernier car il correspond au dernier ?</span>
+        <span class="var">$stmt</span>->execute([<span class="var">$nom</span>, <span class="var">$prenom</span>, <span class="var">$age</span>, <span class="var">$classe</span>, <span class="var">$id</span>]);
+        header(<span class="str">"Location: liste.php?status=success"</span>); exit;
+    } <span class="kw">catch</span> (PDOException <span class="var">$e</span>) {
+        header(<span class="str">"Location: liste.php?status=error"</span>); exit;
+    }
+} <span class="kw">else</span> { header(<span class="str">"Location: liste.php"</span>); exit; }
+<span class="kw">?&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════ RECHERCHE ══ -->
+    <div class="exercise-card" id="code-search">
+      <div class="ex-header"><span class="ex-badge med">Intermédiaire</span><h4>Recherche &amp; Filtrage dans la liste</h4></div>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — avec barre de recherche</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Récupérer le terme de recherche (méthode GET) ────────────</span>
+<span class="var">$q</span> = trim(<span class="var">$_GET</span>[<span class="str">'q'</span>] ?? <span class="str">''</span>);
+
+<span class="kw">if</span> (!empty(<span class="var">$q</span>)) {
+    <span class="com">// Recherche dans nom ET prenom avec LIKE</span>
+    <span class="var">$param</span> = <span class="str">'%'</span> . <span class="var">$q</span> . <span class="str">'%'</span>;
+    <span class="var">$stmt</span>  = <span class="var">$pdo</span>->prepare(
+        <span class="str">"SELECT * FROM eleves WHERE nom LIKE ? OR prenom LIKE ? ORDER BY nom ASC"</span>
+    );
+    <span class="var">$stmt</span>->execute([<span class="var">$param</span>, <span class="var">$param</span>]);
+} <span class="kw">else</span> {
+    <span class="var">$stmt</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM eleves ORDER BY id DESC"</span>);
+}
+<span class="var">$eleves</span> = <span class="var">$stmt</span>->fetchAll();
+<span class="kw">?&gt;</span>
+<span class="com">&lt;!-- Formulaire de recherche (méthode GET pour URL partageable) --&gt;</span>
+&lt;form action="liste.php" method="GET" style="margin-bottom:1.5rem;display:flex;gap:.5rem;"&gt;
+  &lt;input type="text" name="q" placeholder="Rechercher par nom ou prénom..."
+         value="&lt;?= htmlspecialchars($q) ?&gt;"
+         style="flex:1;padding:.8rem 1rem;border-radius:10px;border:2px solid #252a3a;background:#151820;color:#e2e8f0;"&gt;
+  &lt;button type="submit"&gt;🔍 Chercher&lt;/button&gt;
+  &lt;?php if (!empty($q)): ?&gt;
+    &lt;a href="liste.php"&gt;✕ Effacer&lt;/a&gt;
+  &lt;?php endif; ?&gt;
+&lt;/form&gt;
+
+<span class="com">&lt;!-- Affichage du nombre de résultats --&gt;</span>
+<span class="kw">&lt;?php</span> <span class="kw">if</span> (!empty(<span class="var">$q</span>)): <span class="kw">?&gt;</span>
+  &lt;p&gt;&lt;?= count($eleves) ?&gt; résultat(s) pour "&lt;?= htmlspecialchars($q) ?&gt;"&lt;/p&gt;
+<span class="kw">&lt;?php</span> <span class="kw">endif</span>; <span class="kw">?&gt;</span>
+
+<span class="com">&lt;!-- Tableau identique à liste.php standard --&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════ PAGINATION ══ -->
+    <div class="exercise-card" id="code-pagination">
+      <div class="ex-header"><span class="ex-badge hard">Avancé</span><h4>Pagination de la liste</h4></div>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — avec pagination</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Paramètres de pagination ─────────────────────────────────</span>
+<span class="var">$par_page</span> = <span class="num">5</span>;   <span class="com">// nombre d'élèves par page</span>
+<span class="var">$page</span>     = max(<span class="num">1</span>, (<span class="kw">int</span>) (<span class="var">$_GET</span>[<span class="str">'page'</span>] ?? <span class="num">1</span>));
+<span class="var">$offset</span>   = (<span class="var">$page</span> - <span class="num">1</span>) * <span class="var">$par_page</span>;
+<span class="com">// page 1 → offset 0 | page 2 → offset 5 | page 3 → offset 10</span>
+
+<span class="com">// ── Compter le total d'élèves ────────────────────────────────</span>
+<span class="var">$total</span>    = <span class="var">$pdo</span>->query(<span class="str">"SELECT COUNT(*) FROM eleves"</span>)->fetchColumn();
+<span class="var">$nb_pages</span> = ceil(<span class="var">$total</span> / <span class="var">$par_page</span>);
+<span class="com">// ceil(13 / 5) = ceil(2.6) = 3 pages</span>
+
+<span class="com">// ── Requête paginée avec LIMIT et OFFSET ─────────────────────</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>->prepare(<span class="str">"SELECT * FROM eleves ORDER BY id DESC LIMIT :lim OFFSET :off"</span>);
+<span class="var">$stmt</span>->bindValue(<span class="str">':lim'</span>, <span class="var">$par_page</span>, PDO::PARAM_INT);
+<span class="com">// bindValue obligatoire pour LIMIT/OFFSET car PDO les passe en string sinon</span>
+<span class="var">$stmt</span>->bindValue(<span class="str">':off'</span>, <span class="var">$offset</span>,   PDO::PARAM_INT);
+<span class="var">$stmt</span>->execute();
+<span class="var">$eleves</span> = <span class="var">$stmt</span>->fetchAll();
+<span class="kw">?&gt;</span>
+
+<span class="com">&lt;!-- Tableau des élèves (identique) ... --&gt;</span>
+
+<span class="com">&lt;!-- Navigation de pagination --&gt;</span>
+&lt;div style="display:flex;gap:.5rem;justify-content:center;margin-top:1.5rem;"&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">for</span> (<span class="var">$i</span> = <span class="num">1</span>; <span class="var">$i</span> &lt;= <span class="var">$nb_pages</span>; <span class="var">$i</span>++): <span class="kw">?&gt;</span>
+    &lt;a href="liste.php?page=&lt;?= $i ?&gt;"
+       style="padding:.4rem .9rem;border-radius:8px;
+              &lt;?= $i == $page ? 'background:#5b8af5;color:#fff;' : '' ?&gt;"&gt;
+      &lt;?= $i ?&gt;
+    &lt;/a&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endfor</span>; <span class="kw">?&gt;</span>
+&lt;/div&gt;
+&lt;p style="text-align:center;margin-top:.5rem;font-size:.85rem;color:#64748b;"&gt;
+  Page &lt;?= $page ?&gt; / &lt;?= $nb_pages ?&gt; — &lt;?= $total ?&gt; élève(s) au total
+&lt;/p&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════ TRI ══ -->
+    <div class="exercise-card" id="code-tri">
+      <div class="ex-header"><span class="ex-badge hard">Avancé</span><h4>Tri des colonnes du tableau</h4></div>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — en-têtes cliquables</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── Whitelist de colonnes triables (JAMAIS utiliser $_GET directement) ──</span>
+<span class="var">$colonnes_ok</span> = [<span class="str">'nom'</span>, <span class="str">'prenom'</span>, <span class="str">'age'</span>, <span class="str">'classe'</span>];
+<span class="var">$tri</span>         = in_array(<span class="var">$_GET</span>[<span class="str">'tri'</span>]   ?? <span class="str">''</span>, <span class="var">$colonnes_ok</span>) ? <span class="var">$_GET</span>[<span class="str">'tri'</span>]   : <span class="str">'id'</span>;
+<span class="var">$ordre</span>       = ((<span class="var">$_GET</span>[<span class="str">'ordre'</span>] ?? <span class="str">''</span>) === <span class="str">'ASC'</span>) ? <span class="str">'ASC'</span> : <span class="str">'DESC'</span>;
+<span class="var">$ordre_inv</span>   = (<span class="var">$ordre</span> === <span class="str">'ASC'</span>) ? <span class="str">'DESC'</span> : <span class="str">'ASC'</span>;
+<span class="com">// ordre_inv = l'ordre qu'on mettra dans le lien pour inverser au prochain clic</span>
+
+<span class="com">// Ici $tri et $ordre sont sûrs (validés par whitelist) → interpolation OK</span>
+<span class="var">$eleves</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM eleves ORDER BY <span class="var">$tri</span> <span class="var">$ordre</span>"</span>)->fetchAll();
+<span class="kw">?&gt;</span>
+
+&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    <span class="com">&lt;!-- Chaque en-tête est un lien qui envoie le nom de colonne + ordre inversé --&gt;</span>
+    <span class="kw">&lt;?php</span>
+    <span class="var">$cols</span> = [<span class="str">'nom'</span>=><span class="str">'Nom'</span>, <span class="str">'prenom'</span>=><span class="str">'Prénom'</span>, <span class="str">'age'</span>=><span class="str">'Âge'</span>, <span class="str">'classe'</span>=><span class="str">'Classe'</span>];
+    <span class="kw">foreach</span> (<span class="var">$cols</span> <span class="kw">as</span> <span class="var">$col</span> => <span class="var">$label</span>):
+        <span class="var">$fleche</span> = (<span class="var">$tri</span> === <span class="var">$col</span>) ? (<span class="var">$ordre</span> === <span class="str">'ASC'</span> ? <span class="str">' ▲'</span> : <span class="str">' ▼'</span>) : <span class="str">''</span>;
+    <span class="kw">?&gt;</span>
+    &lt;th&gt;
+      &lt;a href="liste.php?tri=&lt;?= $col ?&gt;&amp;ordre=&lt;?= ($tri === $col) ? $ordre_inv : 'ASC' ?&gt;"
+         style="color:inherit;text-decoration:none;"&gt;
+        &lt;?= $label . $fleche ?&gt;
+      &lt;/a&gt;
+    &lt;/th&gt;
+    <span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+    &lt;th&gt;Actions&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  <span class="com">&lt;!-- tbody identique ... --&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════ CSV ══ -->
+    <div class="exercise-card" id="code-csv">
+      <div class="ex-header"><span class="ex-badge bonus">Bonus</span><h4>Export CSV de la liste</h4></div>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — ajouter le bouton export</div>
+        <pre><code><span class="com">&lt;!-- Bouton d'export à placer avant le tableau --&gt;</span>
+&lt;div style="text-align:right;margin-bottom:1rem;"&gt;
+  &lt;a href="export.php"
+     style="display:inline-block;padding:.6rem 1.2rem;background:#34d399;
+            color:#0d0f14;border-radius:8px;font-weight:600;text-decoration:none;"&gt;
+    ⬇ Exporter en CSV
+  &lt;/a&gt;
+&lt;/div&gt;</code></pre>
+        <div class="file-tab">export.php</div>
+        <pre><code><span class="kw">&lt;?php</span>
+require_once <span class="str">'config.php'</span>;
+
+<span class="com">// ── 1. Envoyer les headers pour forcer le téléchargement ─────</span>
+header(<span class="str">'Content-Type: text/csv; charset=utf-8'</span>);
+header(<span class="str">'Content-Disposition: attachment; filename="eleves_'</span> . date(<span class="str">'Y-m-d'</span>) . <span class="str">'.csv"'</span>);
+<span class="com">// Le navigateur propose de télécharger le fichier</span>
+
+<span class="com">// ── 2. Ouvrir le flux de sortie ──────────────────────────────</span>
+<span class="var">$out</span> = fopen(<span class="str">'php://output'</span>, <span class="str">'w'</span>);
+<span class="com">// php://output = écriture directe dans la réponse HTTP</span>
+
+<span class="com">// ── 3. BOM UTF-8 (pour que Excel ouvre correctement les accents) ──</span>
+fputs(<span class="var">$out</span>, <span class="str">"\xEF\xBB\xBF"</span>);
+
+<span class="com">// ── 4. Ligne d'en-tête ───────────────────────────────────────</span>
+fputcsv(<span class="var">$out</span>, [<span class="str">'ID'</span>, <span class="str">'Nom'</span>, <span class="str">'Prénom'</span>, <span class="str">'Âge'</span>, <span class="str">'Classe'</span>], <span class="str">';'</span>);
+<span class="com">// On utilise ; comme séparateur (standard français pour Excel)</span>
+
+<span class="com">// ── 5. Lignes de données ─────────────────────────────────────</span>
+<span class="var">$eleves</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT * FROM eleves ORDER BY nom ASC"</span>)->fetchAll();
+<span class="kw">foreach</span> (<span class="var">$eleves</span> <span class="kw">as</span> <span class="var">$e</span>) {
+    fputcsv(<span class="var">$out</span>, [
+        <span class="var">$e</span>[<span class="str">'id'</span>],
+        <span class="var">$e</span>[<span class="str">'nom'</span>],
+        <span class="var">$e</span>[<span class="str">'prenom'</span>],
+        <span class="var">$e</span>[<span class="str">'age'</span>],
+        <span class="var">$e</span>[<span class="str">'classe'</span>],
+    ], <span class="str">';'</span>);
+}
+
+fclose(<span class="var">$out</span>); <span class="com">// fermer le flux</span>
+exit;         <span class="com">// ne rien envoyer après</span>
+<span class="kw">?&gt;</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ════════════════════ STATS ══ -->
+    <div class="exercise-card" id="code-stats">
+      <div class="ex-header"><span class="ex-badge bonus">Bonus</span><h4>Statistiques par classe</h4></div>
+      <button class="ex-toggle" onclick="toggleCode(this)">▶ Voir le code complet</button>
+      <div class="ex-code">
+        <div class="file-tab">liste.php — bloc statistiques à ajouter en bas</div>
+        <pre><code><span class="kw">&lt;?php</span>
+<span class="com">// ── Requête de statistiques avec GROUP BY ────────────────────</span>
+<span class="var">$stats</span> = <span class="var">$pdo</span>->query(
+    <span class="str">"SELECT
+        classe,
+        COUNT(*)    AS nb,
+        AVG(age)    AS age_moyen,
+        MIN(age)    AS age_min,
+        MAX(age)    AS age_max
+     FROM eleves
+     GROUP BY classe
+     ORDER BY classe ASC"</span>
+)->fetchAll();
+
+<span class="com">// ── Total général ────────────────────────────────────────────</span>
+<span class="var">$total</span> = <span class="var">$pdo</span>->query(<span class="str">"SELECT COUNT(*) FROM eleves"</span>)->fetchColumn();
+<span class="kw">?&gt;</span>
+
+<span class="com">&lt;!-- Bloc statistiques, placé après le tableau principal --&gt;</span>
+&lt;h3 style="margin-top:2.5rem;margin-bottom:1rem;"&gt;Statistiques par classe&lt;/h3&gt;
+&lt;table&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;Classe&lt;/th&gt;
+    &lt;th&gt;Nb élèves&lt;/th&gt;
+    &lt;th&gt;Âge moyen&lt;/th&gt;
+    &lt;th&gt;Âge min&lt;/th&gt;
+    &lt;th&gt;Âge max&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">foreach</span> (<span class="var">$stats</span> <span class="kw">as</span> <span class="var">$s</span>): <span class="kw">?&gt;</span>
+    &lt;tr&gt;
+      &lt;td&gt;&lt;strong&gt;&lt;?= htmlspecialchars($s['classe']) ?&gt;&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;?= $s['nb'] ?&gt; élève(s)&lt;/td&gt;
+      &lt;td&gt;&lt;?= round($s['age_moyen'], 1) ?&gt; ans&lt;/td&gt;
+      &lt;!-- round(18.333, 1) → 18.3 --&gt;
+      &lt;td&gt;&lt;?= $s['age_min'] ?&gt; ans&lt;/td&gt;
+      &lt;td&gt;&lt;?= $s['age_max'] ?&gt; ans&lt;/td&gt;
+    &lt;/tr&gt;
+  <span class="kw">&lt;?php</span> <span class="kw">endforeach</span>; <span class="kw">?&gt;</span>
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;p style="text-align:right;margin-top:.8rem;font-weight:600;"&gt;
+  Total : &lt;strong&gt;&lt;?= $total ?&gt; élève(s)&lt;/strong&gt;
+&lt;/p&gt;</code></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<script>
+function toggleCode(btn) {
+  const card = btn.closest('.exercise-card');
+  const code = card.querySelector('.ex-code');
+  const open = code.classList.toggle('open');
+  btn.textContent = open ? '▼ Masquer le code' : '▶ Voir le code complet';
+}
+
+const sections = document.querySelectorAll('.section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector('.nav-link[href="#' + e.target.id + '"]');
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
